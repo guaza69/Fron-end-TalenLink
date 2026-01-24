@@ -589,6 +589,7 @@ case 'delete_education':
 // Esto es crucial para que los campos del formulario muestren los datos actualizados,
 // especialmente si el formulario no utiliza el patrón PRG completo con redirección.
 try {
+    $stmt = $pdo->prepare("SELECT * FROM USUARIO WHERE id = :id_usuario");
     $stmt->bindParam(':id_usuario', $userId, PDO::PARAM_INT);
     $stmt->execute();
     // Actualizar $perfilData con los datos más recientes de la DB, o mantener los inicializados si no hay perfil
