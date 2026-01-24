@@ -1,0 +1,3 @@
+git add uploads/profile_pictures/.gitkeep
+git commit -m "Añadir directorio de subidas"
+git push origin main
