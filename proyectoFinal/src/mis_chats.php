@@ -233,13 +233,7 @@ try {
 
             if ($otherParticipant) {
                 $chatTitle = htmlspecialchars($otherParticipant['nombre']);
-                if (!empty($otherParticipant['foto_perfil'])) {
-                    $rutaAbsoluta = ROOT_PATH . 'uploads/profile_pictures/' . basename($otherParticipant['foto_perfil']);
-                    $rutaPublica = BASE_URL . 'uploads/profile_pictures/' . basename($otherParticipant['foto_perfil']);
-                    if (file_exists($rutaAbsoluta)) {
-                        $chatAvatar = $rutaPublica;
-                    }
-                }
+                $chatAvatar = getProfileImageUrl($otherParticipant['foto_perfil'] ?? null);
             } else {
                 $chatTitle = "Chat Privado (Usuario Desconocido)";
             }
@@ -273,13 +267,7 @@ try {
     if ($userData) {
         $currentUserName = htmlspecialchars($userData['nombre']);
         if (!empty($userData['foto_perfil'])) {
-            $rutaAbsoluta = ROOT_PATH . 'uploads/profile_pictures/' . basename($userData['foto_perfil']);
-            $rutaPublica = BASE_URL . 'uploads/profile_pictures/' . basename($userData['foto_perfil']);
-            if (file_exists($rutaAbsoluta)) {
-                $currentUserPhoto = $rutaPublica;
-            } else {
-                $currentUserPhoto = BASE_URL . 'images/default-profile.jpg';
-            }
+            $currentUserPhoto = getProfileImageUrl($userData['foto_perfil'] ?? null);
         } else {
             $currentUserPhoto = BASE_URL . 'images/default-profile.jpg';
         }
@@ -493,7 +481,7 @@ try {
                         $isSent = ($message['id_remitente'] == $userId);
                         $messageClass = $isSent ? 'sent' : 'received';
                         $senderName = $isSent ? 'Tú' : htmlspecialchars($message['remitente_nombre']);
-                        $senderPhoto = $isSent ? $currentUserPhoto : (empty($message['remitente_foto']) ? BASE_URL . 'images/default-profile.jpg' : BASE_URL . 'uploads/profile_pictures/' . basename($message['remitente_foto']));
+                        $senderPhoto = $isSent ? $currentUserPhoto : getProfileImageUrl($message['remitente_foto'] ?? null);
                     ?>
                         <div class="message-wrapper <?= $messageClass ?>">
                             <?php if (!$isSent): // Avatar solo para mensajes recibidos ?>

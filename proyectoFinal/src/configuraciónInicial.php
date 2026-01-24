@@ -108,4 +108,32 @@ if (!function_exists('isProfileComplete')) {
         }
     }
 }
+
+// 8. FUNCIÓN PARA NORMALIZAR URL DE FOTO DE PERFIL
+if (!function_exists('getProfileImageUrl')) {
+    function getProfileImageUrl($fotoPerfilPath) {
+        $defaultImage = BASE_URL . 'images/default-profile.jpg';
+        
+        if (empty($fotoPerfilPath)) {
+            return $defaultImage;
+        }
+        
+        // Si es un data URI en base64, devolver tal cual (para imagen directa de BD)
+        if (strpos($fotoPerfilPath, 'data:') === 0) {
+            return htmlspecialchars($fotoPerfilPath);
+        }
+        
+        // Si es una ruta antigua de archivo, intentar convertirla a URL
+        if (strpos($fotoPerfilPath, 'src/') === 0) {
+            return BASE_URL . htmlspecialchars(str_replace('src/', '', $fotoPerfilPath));
+        }
+        
+        // Si es una ruta relativa, construir la URL
+        if (file_exists(ROOT_PATH . 'src/uploads/profile_pictures/' . basename($fotoPerfilPath))) {
+            return BASE_URL . 'uploads/profile_pictures/' . basename(htmlspecialchars($fotoPerfilPath));
+        }
+        
+        return $defaultImage;
+    }
+}
 ?>

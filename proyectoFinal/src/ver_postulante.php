@@ -58,13 +58,7 @@ $habilidades = $habilidades->fetchAll(PDO::FETCH_ASSOC);
 
     <div class="row">
         <div class="col-md-4 text-center">
-            <?php
-            $foto = BASE_URL . 'images/default-profile.jpg';
-            if (!empty($usuario['foto_perfil']) && file_exists(ROOT_PATH . 'uploads/profile_pictures/' . basename($usuario['foto_perfil']))) {
-                $foto = BASE_URL . 'uploads/profile_pictures/' . basename($usuario['foto_perfil']);
-            }
-            ?>
-            <img src="<?= $foto ?>" class="img-fluid rounded" style="max-height: 250px;">
+            <img src="<?= getProfileImageUrl($usuario['foto_perfil'] ?? null) ?>" class="img-fluid rounded" style="max-height: 250px;">
             <p class="mt-2">
                 <strong>Correo:</strong> <?= htmlspecialchars($usuario['email']) ?><br>
                 <strong>Teléfono:</strong> <?= htmlspecialchars($usuario['telefono']) ?><br>

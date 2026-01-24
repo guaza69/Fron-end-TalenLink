@@ -18,12 +18,7 @@ $currentPage = basename($_SERVER['PHP_SELF']);
 
 // Obtener la foto de perfil
 $defaultImage = BASE_URL . 'images/default-profile.jpg';
-$profileImage = $defaultImage;
-if (!empty($_SESSION['foto_perfil'])) {
-    // La ruta en la BD es 'src/uploads/profile_pictures/filename.jpg'
-    // Convertir a URL accesible: quitar 'src/' para que sea relativa a BASE_URL
-    $profileImage = BASE_URL . htmlspecialchars(str_replace('src/', '', $_SESSION['foto_perfil']));
-}
+$profileImage = getProfileImageUrl($_SESSION['foto_perfil'] ?? null);
 
 // Variable para determinar si el usuario tiene rol de administrador/contratador de empresa
 $esAdminEmpresa = false; 

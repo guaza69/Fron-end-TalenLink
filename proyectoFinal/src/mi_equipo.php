@@ -117,14 +117,7 @@ try {
 
         // Procesar fotos de perfil de usuarios internos
         foreach ($internalUsers as &$user) {
-            $user['profile_image_url'] = BASE_URL . 'images/default-profile.jpg';
-            if (!empty($user['foto_perfil'])) {
-                $profileFullPath = ROOT_PATH . 'uploads/profile_pictures/' . basename($user['foto_perfil']);
-                $profilePublicPath = BASE_URL . 'uploads/profile_pictures/' . basename($user['foto_perfil']);
-                if (file_exists($profileFullPath)) {
-                    $user['profile_image_url'] = $profilePublicPath;
-                }
-            }
+            $user['profile_image_url'] = getProfileImageUrl($user['foto_perfil'] ?? null);
         }
         unset($user); // Romper la referencia
 

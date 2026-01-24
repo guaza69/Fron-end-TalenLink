@@ -107,14 +107,7 @@ $postulantes = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <div class="card mb-3">
                 <div class="row g-0">
                     <div class="col-md-2">
-                        <?php
-                        $img = BASE_URL . 'images/default-profile.jpg';
-                        if (!empty($u['foto_perfil'])) {
-                            $fp = ROOT_PATH . 'uploads/profile_pictures/' . basename($u['foto_perfil']);
-                            if (file_exists($fp)) $img = BASE_URL . 'uploads/profile_pictures/' . basename($u['foto_perfil']);
-                        }
-                        ?>
-                        <img src="<?= htmlspecialchars($img) ?>" class="img-fluid rounded-start" alt="Foto">
+                        <img src="<?= getProfileImageUrl($u['foto_perfil'] ?? null) ?>" class="img-fluid rounded-start" alt="Foto">
                     </div>
                     <div class="col-md-10">
                         <div class="card-body">

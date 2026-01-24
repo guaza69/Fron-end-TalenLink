@@ -93,40 +93,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         
                 if (in_array($fileExtension, $allowedFileExtensions)) {
                     if ($fileSize <= $maxFileSize) {
-                        // Generar un nombre de archivo único para evitar colisiones
-                        $newFileName = md5(time() . $fileName) . '.' . $fileExtension;
-                        // Ruta correcta: ROOT_PATH apunta a proyectoFinal/, agregamos src/
-                        $uploadFileDir = ROOT_PATH . 'src/uploads/profile_pictures/';
-                        $destPath = $uploadFileDir . $newFileName;
-        
-                        // Crear directorio si no existe
-                        if (!is_dir($uploadFileDir)) {
-                            @mkdir($uploadFileDir, 0777, true);
-                        }
-                        
-                        // Asegurar permisos de escritura
-                        if (is_dir($uploadFileDir)) {
-                            @chmod($uploadFileDir, 0777);
-                        }
-                        
-                        // Verificación final: ¿Podemos guardar el archivo?
-                        if (!is_dir($uploadFileDir) || !is_writable($uploadFileDir)) {
-                            error_log('Profile upload directory not writable: ' . $uploadFileDir);
-                            $errors[] = 'No se puede guardar la foto de perfil. Verifica que la carpeta tiene permisos de escritura. Por favor, contacta al administrador.';
-                        } elseif (move_uploaded_file($fileTmpPath, $destPath)) {
-                            // Guardar ruta consistente en la BD: src/uploads/profile_pictures/filename.jpg
-                            $fotoPerfilPath = 'src/uploads/profile_pictures/' . $newFileName;
-        
-                            // Opcional: Eliminar la foto anterior si existe y no es la predeterminada
-                            if (!empty($perfilData['foto_perfil']) && !str_contains($perfilData['foto_perfil'], 'default')) {
-                                $oldFile = ROOT_PATH . $perfilData['foto_perfil'];
-                                if (file_exists($oldFile)) {
-                                    @unlink($oldFile);
-                                }
-                            }
+                        // Leer el archivo y codificarlo en base64
+                        $imageData = file_get_contents($fileTmpPath);
+                        if ($imageData === false) {
+                            $errors[] = 'Error al leer el archivo de imagen.';
                         } else {
-                            error_log('move_uploaded_file failed: from ' . $fileTmpPath . ' to ' . $destPath);
-                            $errors[] = 'Hubo un error al mover el archivo subido. Asegúrate de que la carpeta "uploads/profile_pictures" tenga permisos de escritura.';
+                            // Codificar en base64 con formato data URI para fácil visualización
+                            $fotoPerfilPath = 'data:' . $fileType . ';base64,' . base64_encode($imageData);
                         }
                     } else {
                         $errors[] = 'El tamaño del archivo excede el límite permitido (5MB).';
@@ -824,14 +797,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" || isset($_GET['delete_skill'])) {
                             <div class="mb-3 text-center">
                                 <?php
                                 // Configuración de rutas - Consistente con la ruta de almacenamiento
-                                $defaultImage = BASE_URL . 'images/default-profile.jpg';
-                                $profileImage = $defaultImage;
-                                
-                                if (!empty($perfilData['foto_perfil'])) {
-                                    // La ruta en la BD es 'src/uploads/profile_pictures/filename.jpg'
-                                    // Convertir a URL accesible: quitar 'src/' para que sea relativa a BASE_URL
-                                    $profileImage = BASE_URL . htmlspecialchars(str_replace('src/', '', $perfilData['foto_perfil']));
-                                }
+                                $profileImage = getProfileImageUrl($perfilData['foto_perfil'] ?? null);
                                 ?>
     <img src="<?php echo $profileImage; ?>" alt="Foto de Perfil" class="img-thumbnail rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
     <label for="foto_perfil" class="form-label d-block">Cambiar Foto de Perfil:</label>

@@ -62,9 +62,7 @@ if ($esChatPrivado) {
     
     if ($usuario) {
         $nombreOtroUsuario = $usuario['nombre'];
-        $avatarOtroUsuario = !empty($usuario['foto_perfil']) 
-            ? BASE_URL . 'uploads/profile_pictures/' . basename($usuario['foto_perfil'])
-            : BASE_URL . 'images/default-profile.jpg';
+        $avatarOtroUsuario = getProfileImageUrl($usuario['foto_perfil'] ?? null);
     } else {
         die("<div class='alert alert-danger'>El usuario con el que intentas chatear no existe.</div>");
     }
@@ -275,9 +273,7 @@ if (isset($_GET['ajax']) && $_GET['ajax'] == '1') {
             <div class="message <?= $msg['id_remitente'] == $userId ? 'sent' : 'received' ?>">
                 <?php if ($msg['id_remitente'] != $userId && $esChatGrupal): ?>
                     <div class="message-sender">
-                        <img src="<?= !empty($msg['foto_perfil']) 
-                            ? htmlspecialchars(BASE_URL . 'uploads/profile_pictures/' . basename($msg['foto_perfil']))
-                            : htmlspecialchars(BASE_URL . 'images/default-profile.jpg') ?>" 
+                        <img src="<?= getProfileImageUrl($msg['foto_perfil'] ?? null) ?>" 
                             class="sender-avatar" alt="Avatar">
                         <?= htmlspecialchars($msg['nombre']) ?>
                     </div>
@@ -414,9 +410,7 @@ $mensajes = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <ul class="list-unstyled mt-3">
                 <?php foreach ($participantesChat as $participante): ?>
                 <li class="participant-item d-flex align-items-center mb-1">
-                    <img src="<?= !empty($participante['foto_perfil']) 
-                        ? htmlspecialchars(BASE_URL . 'uploads/profile_pictures/' . basename($participante['foto_perfil']))
-                        : htmlspecialchars(BASE_URL . 'images/default-profile.jpg') ?>" 
+                    <img src="<?= getProfileImageUrl($participante['foto_perfil'] ?? null) ?>" 
                         class="rounded-circle me-2" width="30" height="30" alt="Avatar">
                     <span><?= htmlspecialchars($participante['nombre']) ?></span>
                     <?php if ($participante['id'] == $userId): ?>
@@ -474,17 +468,13 @@ $mensajes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="message <?= $msg['id_remitente'] == $userId ? 'sent' : 'received' ?>">
                             <?php if ($msg['id_remitente'] != $userId && $esChatGrupal): // Mostrar remitente solo en chat grupal si no eres tú ?>
                                 <div class="message-sender">
-                                    <img src="<?= !empty($msg['foto_perfil']) 
-                                        ? htmlspecialchars(BASE_URL . 'uploads/profile_pictures/' . basename($msg['foto_perfil']))
-                                        : htmlspecialchars(BASE_URL . 'images/default-profile.jpg') ?>" 
+                                    <img src="<?= getProfileImageUrl($msg['foto_perfil'] ?? null) ?>" 
                                         class="sender-avatar" alt="Avatar">
                                     <?= htmlspecialchars($msg['nombre']) ?>
                                 </div>
                             <?php elseif ($msg['id_remitente'] != $userId && $esChatPrivado): // Mostrar remitente en chat privado si no eres tú ?>
                                 <div class="message-sender">
-                                    <img src="<?= !empty($msg['foto_perfil']) 
-                                        ? htmlspecialchars(BASE_URL . 'uploads/profile_pictures/' . basename($msg['foto_perfil']))
-                                        : htmlspecialchars(BASE_URL . 'images/default-profile.jpg') ?>" 
+                                    <img src="<?= getProfileImageUrl($msg['foto_perfil'] ?? null) ?>" 
                                         class="sender-avatar" alt="Avatar">
                                     <?= htmlspecialchars($msg['nombre']) ?>
                                 </div>

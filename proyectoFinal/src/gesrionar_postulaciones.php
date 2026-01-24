@@ -403,7 +403,7 @@ try {
                     <div class="col">
                         <div class="card applicant-card">
                             <div class="card-body d-flex align-items-center">
-                                <img src="<?= htmlspecialchars(!empty($postulacion['usuario_foto_perfil']) ? BASE_URL . 'uploads/profile_pictures/' . basename($postulacion['usuario_foto_perfil']) : BASE_URL . 'images/default-profile.jpg') ?>"
+                                <img src="<?= getProfileImageUrl($postulacion['usuario_foto_perfil'] ?? null) ?>"
                                     alt="Foto de perfil" class="applicant-avatar rounded-circle me-3">
                                 <div class="flex-grow-1">
                                     <h5 class="card-title mb-1"><?= htmlspecialchars($postulacion['usuario_nombre']) ?>

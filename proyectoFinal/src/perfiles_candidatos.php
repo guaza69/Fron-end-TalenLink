@@ -123,9 +123,7 @@ try {
                     $profile = $stmt->fetch(PDO::FETCH_ASSOC);
                     if ($profile) {
                         // Ajustar la ruta de la foto de perfil
-                        $profile['foto_perfil'] = !empty($profile['foto_perfil'])
-                            ? BASE_URL . 'uploads/profile_pictures/' . basename($profile['foto_perfil'])
-                            : BASE_URL . 'images/default-profile.jpg';
+                        $profile['foto_perfil'] = getProfileImageUrl($profile['foto_perfil'] ?? null);
                         echo json_encode(['success' => true, 'profile' => $profile]);
                     } else {
                         echo json_encode(['success' => false, 'message' => 'Perfil no encontrado.']);
@@ -475,7 +473,7 @@ $modalEstaDisponible = $userProfile['esta_disponible'] ?? false;
                     <div class="col">
                         <div class="card h-100 shadow-sm profile-card text-center">
                             <div class="card-body d-flex flex-column align-items-center">
-                                <img src="<?= htmlspecialchars(!empty($profile['foto_perfil']) ? BASE_URL . 'uploads/profile_pictures/' . basename($profile['foto_perfil']) : BASE_URL . 'images/default-profile.jpg') ?>"
+                                <img src="<?= getProfileImageUrl($profile['foto_perfil'] ?? null) ?>"
                                     alt="Foto de perfil" class="profile-avatar rounded-circle mb-3 border border-2 border-secondary">
                                 <h3 class="card-title h5 fw-semibold text-dark mb-1"><?= htmlspecialchars($profile['nombre']) ?></h3>
                                 <p class="card-text text-primary fw-medium mb-2 small"><?= htmlspecialchars($profile['titulo_buscado'] ?? 'No especificado') ?></p>

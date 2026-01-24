@@ -277,19 +277,7 @@ try {
     <?php foreach ($usuarios as $usuario): ?>
         <div class="col-md-4 mb-3 usuario-item" data-nombre="<?= strtolower($usuario['nombre']) ?>">
             <div class="card h-100">
-                <?php
-                $defaultImage = BASE_URL . 'images/default-profile.jpg';
-                $profileImage = $defaultImage;
-
-                if (!empty($usuario['foto_perfil'])) {
-                    $fullPath = ROOT_PATH . 'uploads/profile_pictures/' . basename($usuario['foto_perfil']);
-                    $publicPath = BASE_URL . 'uploads/profile_pictures/' . basename($usuario['foto_perfil']);
-                    if (file_exists($fullPath)) {
-                        $profileImage = $publicPath;
-                    }
-                }
-                ?>
-                <img src="<?= htmlspecialchars($profileImage) ?>" class="card-img-top" alt="Foto de perfil" style="object-fit: cover; height: 200px;">
+                <img src="<?= getProfileImageUrl($usuario['foto_perfil'] ?? null) ?>" class="card-img-top" alt="Foto de perfil" style="object-fit: cover; height: 200px;">
                 <div class="card-body">
                     <h5 class="card-title"><?= htmlspecialchars($usuario['nombre']) ?></h5>
                     <p class="card-text"><?= htmlspecialchars($usuario['email']) ?></p>

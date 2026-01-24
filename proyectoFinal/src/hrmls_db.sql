@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS USUARIO (
     pais VARCHAR(100) NULL,
     departamento VARCHAR(100) NULL,
     ciudad VARCHAR(100) NULL,
-    foto_perfil VARCHAR(255) NULL,
+    foto_perfil LONGTEXT NULL,
     ruta_hdv VARCHAR(255) NULL,
     fecha_registro DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (id_rol) REFERENCES ROL(id)
