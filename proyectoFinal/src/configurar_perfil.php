@@ -98,12 +98,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         $uploadFileDir = ROOT_PATH . 'uploads/profile_pictures/'; // Ruta absoluta del servidor
                         $destPath = $uploadFileDir . $newFileName;
         
-                        // Crear el directorio si no existe y verificar permisos
+                        // Crear el directorio si no existe y verificar permisos (optimizado para entornos compartidos)
                         if (!is_dir($uploadFileDir)) {
-                            if (!@mkdir($uploadFileDir, 0777, true)) {
-                                $errors[] = 'No se pudo crear el directorio para las fotos de perfil. Por favor, contacta al administrador del servidor.';
-                                error_log('Failed to create directory: ' . $uploadFileDir . ' - Error: ' . error_get_last()['message']);
-                            }
+                            @mkdir($uploadFileDir, 0755, true);
                         }
                         
                         // Verificar que el directorio existe y tiene permisos de escritura
@@ -113,11 +110,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         }
         
                         if (empty($errors) && move_uploaded_file($fileTmpPath, $destPath)) {
-                            $fotoPerfilPath = 'src/uploads/profile_pictures/' . $newFileName; // Ruta relativa para guardar en DB
+                            // CORRECCIÓN: La ruta que guardas en la DB debe ser relativa a la raíz pública
+                            // Cambió de 'src/uploads/...' a 'uploads/...' para compatibilidad con Render
+                            $fotoPerfilPath = 'uploads/profile_pictures/' . $newFileName;
         
                             // Opcional: Eliminar la foto anterior si existe y no es la predeterminada
-                            if (!empty($perfilData['foto_perfil']) && $perfilData['foto_perfil'] != 'default.jpg' && file_exists(ROOT_PATH . $perfilData['foto_perfil'])) {
-                                unlink(ROOT_PATH . $perfilData['foto_perfil']); // Elimina el archivo físico anterior
+                            if (!empty($perfilData['foto_perfil']) && !str_contains($perfilData['foto_perfil'], 'default')) {
+                                $oldFile = ROOT_PATH . $perfilData['foto_perfil'];
+                                if (file_exists($oldFile)) {
+                                    @unlink($oldFile);
+                                }
                             }
                         } else {
                             $errors[] = 'Hubo un error al mover el archivo subido. Asegúrate de que la carpeta "uploads/profile_pictures" tenga permisos de escritura.';
