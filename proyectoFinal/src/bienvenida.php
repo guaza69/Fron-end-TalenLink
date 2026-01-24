@@ -29,7 +29,7 @@ if (isset($_GET['status']) && isset($_GET['form'])) {
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="styles/estilos.css">
 </head>
-<body>
+<body data-form-load="<?php echo $form_to_show_on_load; ?>">
     <div class="video-background">
         <video id="video1" class="video-layer active-video" autoplay loop muted playsinline>
             <source src="video/Fondo.mp4" type="video/mp4">
@@ -44,7 +44,7 @@ if (isset($_GET['status']) && isset($_GET['form'])) {
 
     <div class="main-content">
         <div id="alertMessageContainer" class="position-absolute top-0 start-50 translate-middle-x mt-3" style="z-index: 1000; width: 80%; max-width: 500px;">
-            </div>
+        </div>
 
         <div id="welcomeSection" class="section-container">
             <h1>¡Bienvenido a TalentLink!</h1>
@@ -102,28 +102,33 @@ if (isset($_GET['status']) && isset($_GET['form'])) {
     <script src="js/form-logic.js"></script>
 
     <script>
+        // Lógica de visibilidad inicial sincronizada con el estado de PHP
         document.addEventListener('DOMContentLoaded', () => {
-            const formToShowOnLoad = "<?php echo $form_to_show_on_load; ?>";
+            const formToShowOnLoad = document.body.getAttribute('data-form-load');
             const welcomeSection = document.getElementById('welcomeSection');
             const loginFormSection = document.getElementById('loginFormSection');
             const registerFormSection = document.getElementById('registerFormSection');
 
+            // Limpiar la URL de parámetros de estado después de leerlos
             if (window.location.search) {
                 window.history.replaceState({}, document.title, window.location.pathname);
             }
 
-            // Aplicar 'display: none' directamente para controlar la visibilidad inicial
-            welcomeSection.style.display = 'none';
-            loginFormSection.style.display = 'none';
-            registerFormSection.style.display = 'none';
+            // Ocultar todas primero
+            [welcomeSection, loginFormSection, registerFormSection].forEach(section => {
+                if(section) section.style.display = 'none';
+            });
 
-            if (formToShowOnLoad === 'login') {
+            // Mostrar la sección determinada por PHP
+            if (formToShowOnLoad === 'login' && loginFormSection) {
                 loginFormSection.style.display = 'block';
-                // No necesitamos 'hidden'/'visible' clases aquí para el inicio, form-logic.js las manejará después
-            } else if (formToShowOnLoad === 'register') {
+                loginFormSection.style.opacity = '1';
+            } else if (formToShowOnLoad === 'register' && registerFormSection) {
                 registerFormSection.style.display = 'block';
-            } else {
+                registerFormSection.style.opacity = '1';
+            } else if (welcomeSection) {
                 welcomeSection.style.display = 'block';
+                welcomeSection.style.opacity = '1';
             }
         });
     </script>

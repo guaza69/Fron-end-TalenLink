@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const messageContainer = document.getElementById('alertMessageContainer');
 
-    const transitionDuration = 600; // Duración de la transición en ms, debe coincidir con el CSS
+    const transitionDuration = 600; 
 
     // Función para mostrar un mensaje (compatible con Bootstrap 5)
     const displayMessage = (message, type) => {
@@ -29,43 +29,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Función principal para cambiar de sección con animación
     const changeSection = (sectionToShow) => {
+        if (!sectionToShow) return;
         const sections = [welcomeSection, loginFormSection, registerFormSection];
         let currentActiveSection = null;
 
-        // Encontrar la sección actualmente visible
         for (const section of sections) {
-            if (section && section.style.display === 'block') {
+            if (section && (section.style.display === 'block' || getComputedStyle(section).display === 'block')) {
                 currentActiveSection = section;
                 break;
             }
         }
 
         if (currentActiveSection && currentActiveSection !== sectionToShow) {
-            // Animar la sección saliente
             currentActiveSection.style.opacity = '0';
             currentActiveSection.style.transform = 'translateY(20px)';
 
             setTimeout(() => {
-                currentActiveSection.style.display = 'none'; // Ocultar después de la transición
-                
-                // Mostrar y animar la nueva sección
+                currentActiveSection.style.display = 'none';
                 sectionToShow.style.display = 'block';
-                // Forzar reflow para que la transición ocurra
-                void sectionToShow.offsetWidth; // eslint-disable-line no-unused-expressions
+                void sectionToShow.offsetWidth; 
                 sectionToShow.style.opacity = '1';
                 sectionToShow.style.transform = 'translateY(0)';
-
             }, transitionDuration);
         } else if (!currentActiveSection) {
-            // Si no hay ninguna sección visible (primera carga), simplemente mostrar la deseada
             sectionToShow.style.display = 'block';
             sectionToShow.style.opacity = '1';
             sectionToShow.style.transform = 'translateY(0)';
         }
     };
 
-    // Lógica para mostrar la sección correcta al cargar la página
-    const formToShowOnLoad = "<?php echo $form_to_show_on_load; ?>";
+    // --- CORRECCIÓN CRÍTICA: PHP NO FUNCIONA EN JS EXTERNO ---
+    // Leemos el valor desde el body (debes ponerlo en bienvenida.php como se indica abajo)
+    const formToShowOnLoad = document.body.getAttribute('data-form-load') || 'welcome';
+    
     let initialSection;
     if (formToShowOnLoad === 'login') {
         initialSection = loginFormSection;
@@ -75,19 +71,17 @@ document.addEventListener('DOMContentLoaded', () => {
         initialSection = welcomeSection;
     }
 
-    // Ocultar todas las secciones al inicio para que JS las muestre limpiamente
+    // Ocultar todas las secciones al inicio
     if (welcomeSection) welcomeSection.style.display = 'none';
     if (loginFormSection) loginFormSection.style.display = 'none';
     if (registerFormSection) registerFormSection.style.display = 'none';
 
-    // Mostrar la sección inicial sin transición si es la primera carga
     if (initialSection) {
         initialSection.style.display = 'block';
         initialSection.style.opacity = '1';
         initialSection.style.transform = 'translateY(0)';
     }
 
-    // Limpiar URL de parámetros si existen, para una experiencia más limpia
     if (window.location.search) {
         window.history.replaceState({}, document.title, window.location.pathname);
     }
@@ -108,18 +102,25 @@ document.addEventListener('DOMContentLoaded', () => {
                     method: 'POST',
                     body: formData
                 });
+                
+                // Si la respuesta no es OK (ej. error 500 de base de datos), capturamos el texto
+                if (!response.ok) {
+                    const textContent = await response.text();
+                    throw new Error(textContent);
+                }
+
                 const result = await response.json();
 
                 if (result.success) {
                     displayMessage(result.message, 'success');
                     registrationForm.reset();
-                    changeSection(loginFormSection); // Redirigir al login
+                    changeSection(loginFormSection);
                 } else {
                     displayMessage(result.message, 'danger');
                 }
             } catch (error) {
                 console.error('Error en el registro:', error);
-                displayMessage('Hubo un problema al intentar registrarte. Inténtalo de nuevo.', 'danger');
+                displayMessage('Error de conexión o base de datos. Verifique su configuración.', 'danger');
             }
         });
     }
@@ -135,6 +136,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     method: 'POST',
                     body: formData
                 });
+
+                if (!response.ok) {
+                    const textContent = await response.text();
+                    throw new Error(textContent);
+                }
+
                 const result = await response.json();
 
                 if (result.success) {
@@ -146,7 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             } catch (error) {
                 console.error('Error en el inicio de sesión:', error);
-                displayMessage('Hubo un problema al intentar iniciar sesión. Inténtalo de nuevo.', 'danger');
+                displayMessage('Error al conectar con el servidor. Inténtalo de nuevo.', 'danger');
             }
         });
     }
@@ -175,26 +182,20 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Advertencias si faltan elementos HTML importantes
-    if (!showLoginFormBtn || !welcomeSection || !loginFormSection || !registerFormSection || !showRegisterLink || !showLoginLink || !messageContainer) {
-        console.warn("Advertencia: Algunos elementos HTML necesarios no se encontraron en bienvenida.php. Las funcionalidades de cambio de formulario o mensajes podrían no operar correctamente.");
-    }
-
     // Confirmación para eliminar experiencias
-function setupExperienceDeleteButtons() {
-    document.querySelectorAll('.delete-experience').forEach(button => {
-        button.addEventListener('click', function(e) {
-            if (!confirm('¿Estás seguro de eliminar esta experiencia laboral?')) {
-                e.preventDefault();
-            }
+    const setupExperienceDeleteButtons = () => {
+        document.querySelectorAll('.delete-experience').forEach(button => {
+            button.addEventListener('click', function(e) {
+                if (!confirm('¿Estás seguro de eliminar esta experiencia laboral?')) {
+                    e.preventDefault();
+                }
+            });
         });
-    });
-}
-
-// Ejecutar cuando el DOM esté listo
-document.addEventListener('DOMContentLoaded', function() {
-    setupExperienceDeleteButtons();
+    }
     
-    // Otro código JavaScript que ya tengas...
-});
+    setupExperienceDeleteButtons();
+
+    if (!showLoginFormBtn || !welcomeSection || !loginFormSection || !registerFormSection || !showRegisterLink || !showLoginLink || !messageContainer) {
+        console.warn("Advertencia: Algunos elementos HTML necesarios no se encontraron en bienvenida.php.");
+    }
 });
