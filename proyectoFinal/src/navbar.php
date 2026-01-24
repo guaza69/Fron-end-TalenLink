@@ -20,26 +20,9 @@ $currentPage = basename($_SERVER['PHP_SELF']);
 $defaultImage = BASE_URL . 'images/default-profile.jpg';
 $profileImage = $defaultImage;
 if (!empty($_SESSION['foto_perfil'])) {
-    $dbPath = $_SESSION['foto_perfil'];
-    
-    // Intenta varias rutas posibles
-    $possiblePaths = [
-        ROOT_PATH . $dbPath,  // /var/www/html/uploads/profile_pictures/...
-        sys_get_temp_dir() . '/profile_pictures/' . basename($dbPath),  // /tmp/profile_pictures/...
-        ROOT_PATH . 'uploads/profile_pictures/' . basename($dbPath)  // Fallback
-    ];
-    
-    $fileFound = false;
-    foreach ($possiblePaths as $path) {
-        if (file_exists($path)) {
-            $fileFound = true;
-            break;
-        }
-    }
-    
-    if ($fileFound) {
-        $profileImage = BASE_URL . htmlspecialchars($dbPath);
-    }
+    // La ruta en la BD es 'src/uploads/profile_pictures/filename.jpg'
+    // Convertir a URL accesible: quitar 'src/' para que sea relativa a BASE_URL
+    $profileImage = BASE_URL . htmlspecialchars(str_replace('src/', '', $_SESSION['foto_perfil']));
 }
 
 // Variable para determinar si el usuario tiene rol de administrador/contratador de empresa

@@ -95,63 +95,27 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     if ($fileSize <= $maxFileSize) {
                         // Generar un nombre de archivo único para evitar colisiones
                         $newFileName = md5(time() . $fileName) . '.' . $fileExtension;
-                        $uploadFileDir = ROOT_PATH . 'uploads/profile_pictures/'; // Ruta absoluta del servidor
+                        // Ruta correcta: ROOT_PATH apunta a proyectoFinal/, agregamos src/
+                        $uploadFileDir = ROOT_PATH . 'src/uploads/profile_pictures/';
                         $destPath = $uploadFileDir . $newFileName;
         
-                        // Estrategia 1: Intentar crear el directorio si no existe
-                        $dirCreated = true;
+                        // Crear directorio si no existe
                         if (!is_dir($uploadFileDir)) {
-                            if (!@mkdir($uploadFileDir, 0777, true)) {
-                                // Si mkdir falla, intentar una estrategia alternativa
-                                $dirCreated = false;
-                                error_log('mkdir failed for: ' . $uploadFileDir);
-                            }
+                            @mkdir($uploadFileDir, 0777, true);
                         }
                         
-                        // Estrategia 2: Intentar cambiar permisos si el directorio existe
+                        // Asegurar permisos de escritura
                         if (is_dir($uploadFileDir)) {
                             @chmod($uploadFileDir, 0777);
-                            $dirCreated = true; // Directorio existe, aunque sea de solo lectura
-                        }
-                        
-                        // Estrategia 3: Si el directorio no existe ni se puede crear,
-                        // usar directorio temporal del sistema
-                        $useAltPath = false;
-                        if (!is_dir($uploadFileDir) || !is_writable($uploadFileDir)) {
-                            // Intenta usar el directorio temporal del sistema
-                            $tempDir = sys_get_temp_dir();
-                            if (is_writable($tempDir)) {
-                                $uploadFileDir = $tempDir . '/profile_pictures/';
-                                $destPath = $uploadFileDir . $newFileName;
-                                if (!is_dir($uploadFileDir)) {
-                                    @mkdir($uploadFileDir, 0777, true);
-                                }
-                                $useAltPath = true;
-                                error_log('Using temp directory for profile pictures: ' . $uploadFileDir);
-                            }
                         }
                         
                         // Verificación final: ¿Podemos guardar el archivo?
                         if (!is_dir($uploadFileDir) || !is_writable($uploadFileDir)) {
-                            $debugInfo = [
-                                'primary_dir' => ROOT_PATH . 'uploads/profile_pictures/',
-                                'primary_exists' => is_dir(ROOT_PATH . 'uploads/profile_pictures/'),
-                                'primary_writable' => is_writable(ROOT_PATH . 'uploads/profile_pictures/'),
-                                'used_alt_path' => $useAltPath,
-                                'alt_dir' => $uploadFileDir ?? 'none',
-                                'alt_writable' => (isset($uploadFileDir) && is_writable($uploadFileDir)) ? 'yes' : 'no'
-                            ];
-                            error_log('Profile upload impossible: ' . json_encode($debugInfo));
-                            $errors[] = 'No se puede guardar la foto de perfil. El servidor no tiene directorios con permisos de escritura. Por favor, contacta al administrador.';
+                            error_log('Profile upload directory not writable: ' . $uploadFileDir);
+                            $errors[] = 'No se puede guardar la foto de perfil. Verifica que la carpeta tiene permisos de escritura. Por favor, contacta al administrador.';
                         } elseif (move_uploaded_file($fileTmpPath, $destPath)) {
-                            // CORRECCIÓN: La ruta que guardas en la DB debe ser relativa a la raíz pública
-                            if ($useAltPath) {
-                                // Si usamos ruta temporal, guardar una ruta relativa
-                                $fotoPerfilPath = 'uploads/profile_pictures/' . $newFileName;
-                                error_log('Profile picture saved to temp location but database path set to: ' . $fotoPerfilPath);
-                            } else {
-                                $fotoPerfilPath = 'uploads/profile_pictures/' . $newFileName;
-                            }
+                            // Guardar ruta consistente en la BD: src/uploads/profile_pictures/filename.jpg
+                            $fotoPerfilPath = 'src/uploads/profile_pictures/' . $newFileName;
         
                             // Opcional: Eliminar la foto anterior si existe y no es la predeterminada
                             if (!empty($perfilData['foto_perfil']) && !str_contains($perfilData['foto_perfil'], 'default')) {
@@ -859,36 +823,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" || isset($_GET['delete_skill'])) {
                             <input type="hidden" name="form_type" value="personal_info">
                             <div class="mb-3 text-center">
                                 <?php
-                                // Configuración de rutas
+                                // Configuración de rutas - Consistente con la ruta de almacenamiento
                                 $defaultImage = BASE_URL . 'images/default-profile.jpg';
                                 $profileImage = $defaultImage;
                                 
                                 if (!empty($perfilData['foto_perfil'])) {
-                                    // La ruta en la BD es 'uploads/profile_pictures/filename.jpg'
-                                    $dbPath = $perfilData['foto_perfil'];
-                                    
-                                    // Intenta varias rutas posibles
-                                    $possiblePaths = [
-                                        ROOT_PATH . $dbPath,  // /var/www/html/uploads/profile_pictures/...
-                                        sys_get_temp_dir() . '/profile_pictures/' . basename($dbPath),  // /tmp/profile_pictures/...
-                                        ROOT_PATH . 'uploads/profile_pictures/' . basename($dbPath)  // Fallback
-                                    ];
-                                    
-                                    $fileFound = false;
-                                    foreach ($possiblePaths as $path) {
-                                        if (file_exists($path)) {
-                                            $fileFound = true;
-                                            error_log("Profile image found at: $path");
-                                            break;
-                                        }
-                                    }
-                                    
-                                    if ($fileFound) {
-                                        // Mostrar la imagen desde la BD
-                                        $profileImage = BASE_URL . htmlspecialchars($dbPath);
-                                    } else {
-                                        error_log("Profile image not found. DB path: $dbPath. Checked paths: " . json_encode($possiblePaths));
-                                    }
+                                    // La ruta en la BD es 'src/uploads/profile_pictures/filename.jpg'
+                                    // Convertir a URL accesible: quitar 'src/' para que sea relativa a BASE_URL
+                                    $profileImage = BASE_URL . htmlspecialchars(str_replace('src/', '', $perfilData['foto_perfil']));
                                 }
                                 ?>
     <img src="<?php echo $profileImage; ?>" alt="Foto de Perfil" class="img-thumbnail rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
