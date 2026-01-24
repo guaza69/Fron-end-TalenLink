@@ -98,12 +98,21 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         $uploadFileDir = ROOT_PATH . 'uploads/profile_pictures/'; // Ruta absoluta del servidor
                         $destPath = $uploadFileDir . $newFileName;
         
-                        // Crear el directorio si no existe
+                        // Crear el directorio si no existe y verificar permisos
                         if (!is_dir($uploadFileDir)) {
-                            mkdir($uploadFileDir, 0755, true); // Crea el directorio recursivamente con permisos
+                            if (!@mkdir($uploadFileDir, 0777, true)) {
+                                $errors[] = 'No se pudo crear el directorio para las fotos de perfil. Por favor, contacta al administrador del servidor.';
+                                error_log('Failed to create directory: ' . $uploadFileDir . ' - Error: ' . error_get_last()['message']);
+                            }
+                        }
+                        
+                        // Verificar que el directorio existe y tiene permisos de escritura
+                        if (!is_dir($uploadFileDir) || !is_writable($uploadFileDir)) {
+                            $errors[] = 'El directorio de carga no existe o no tiene permisos de escritura. Por favor, verifica los permisos del servidor.';
+                            error_log('Directory not writable or does not exist: ' . $uploadFileDir);
                         }
         
-                        if (move_uploaded_file($fileTmpPath, $destPath)) {
+                        if (empty($errors) && move_uploaded_file($fileTmpPath, $destPath)) {
                             $fotoPerfilPath = 'src/uploads/profile_pictures/' . $newFileName; // Ruta relativa para guardar en DB
         
                             // Opcional: Eliminar la foto anterior si existe y no es la predeterminada
@@ -194,14 +203,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
                     // Verificar y crear directorio con permisos adecuados
                     if (!is_dir($uploadDir)) {
-                        if (!mkdir($uploadDir, 0755, true)) {
-                            $errors[] = "No se pudo crear el directorio para CVs.";
+                        if (!@mkdir($uploadDir, 0777, true)) {
+                            $errors[] = "No se pudo crear el directorio para CVs. Por favor, verifica los permisos del servidor.";
+                            error_log('Failed to create directory: ' . $uploadDir . ' - Error: ' . error_get_last()['message']);
                         }
                     }
 
-                    // Verificar permisos de escritura
-                    if (!is_writable($uploadDir)) {
-                        $errors[] = "El directorio no tiene permisos de escritura.";
+                    // Verificar que el directorio existe y tiene permisos de escritura
+                    if (!is_dir($uploadDir) || !is_writable($uploadDir)) {
+                        $errors[] = "El directorio de carga no tiene permisos de escritura. Por favor, contacta al administrador.";
+                        error_log('Directory not writable or does not exist: ' . $uploadDir);
                     }
 
                     if (empty($errors)) {
@@ -246,8 +257,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                     $_SESSION ['message_type'] = 'danger';
                                 }
                             } else {
-                                $_SESSION ['message']  = 'Error al mover el archivo subido. Verifica permisos del servidor.';
-                                $_SESSION ['message_type'] = 'danger';
+                                $errors[] = 'Error al mover el archivo subido. Verifica que el directorio existe y tiene permisos de escritura.';
+                                error_log('Failed to move uploaded file from ' . $_FILES['cv_file']['tmp_name'] . ' to ' . $targetFilePath);
                             }
                         } else {
                             $_SESSION ['message']  = implode('<br>', $errors);
