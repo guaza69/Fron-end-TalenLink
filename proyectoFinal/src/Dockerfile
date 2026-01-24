@@ -1,14 +1,16 @@
-# Usamos PHP 8.2 con Apache
 FROM php:8.2-apache
 
-# Instalamos la extensión PDO MySQL que requiere tu script
+# 1. Instalamos extensiones de base de datos
 RUN docker-php-ext-install pdo pdo_mysql
 
-# Habilitamos mod_rewrite de Apache (por si usas rutas amigables)
-RUN a2enmod rewrite
+# 2. Copiamos tus archivos de la carpeta src a la raíz del servidor
+COPY proyectoFinal/src/ /var/www/html/
 
-# Copiamos todo el contenido de tu carpeta actual al servidor
-COPY . /var/www/html/
+# 3. CONFIGURACIÓN CLAVE: Definimos bienvenida.php como el archivo de inicio
+RUN echo "DirectoryIndex bienvenida.php index.php index.html" >> /etc/apache2/apache2.conf
 
-# Ajustamos permisos para que Apache pueda leer los archivos
-RUN chown -rwR www-data:www-data /var/www/html
+# 4. Evitamos el error ServerName de los logs
+RUN echo "ServerName localhost" >> /etc/apache2/apache2.conf
+
+# 5. Permisos de archivos
+RUN chown -R www-data:www-data /var/www/html
