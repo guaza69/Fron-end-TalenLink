@@ -1,6 +1,6 @@
 <?php
-// registro.php - Versión corregida
-require_once 'db.php';
+// registro.php - Versión funcional para Aiven/Render
+require_once 'configuraciónInicial.php'; // Cambiado para usar la config con SSL
 header('Content-Type: application/json');
 
 $response = [
@@ -13,29 +13,26 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
     $nombre = $email = $password = $confirm_password = '';
     $errors = [];
 
-    // --- Validación del campo 'nombre' CORREGIDA ---
-    if(empty(trim($_POST["nombre"]))){  // Se quitó el paréntesis extra
+    // --- Validación del campo 'nombre' ---
+    if(empty(trim($_POST["nombre"]))){
         $errors[] = "Por favor ingresa tu nombre.";
     } else {
         $nombre = trim($_POST["nombre"]);
-        // Depuración: Verifica que el nombre se está asignando
         error_log("Nombre recibido: " . $nombre);
     }
 
-    // --- Validación del campo 'email' MEJORADA ---
+    // --- Validación del campo 'email' ---
     if(empty(trim($_POST["email"]))){
         $errors[] = "Por favor ingresa un email.";
     } else {
         $email = trim($_POST["email"]);
-        // Validación más robusta del email
         if(!filter_var($email, FILTER_VALIDATE_EMAIL)){
             $errors[] = "El email ingresado no es válido.";
         }
-        // Depuración: Verifica que el email se está asignando
         error_log("Email recibido: " . $email);
     }
 
-    // --- Validación de contraseña (sin cambios) ---
+    // --- Validación de contraseña ---
     if(empty(trim($_POST["password"]))){
         $errors[] = "Por favor ingresa una contraseña.";
     } elseif(strlen(trim($_POST["password"])) < 6){
@@ -44,7 +41,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
         $password = trim($_POST["password"]);
     }
 
-    // --- Validación de confirmar contraseña CORREGIDA ---
+    // --- Validación de confirmar contraseña ---
     if(empty(trim($_POST["confirm_password"]))){
         $errors[] = "Por favor confirma la contraseña.";
     } else {
@@ -54,16 +51,14 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
         }
     }
 
-    // Depuración: Verifica los datos antes de continuar
     error_log("Datos a registrar - Nombre: $nombre, Email: $email");
 
-    // Resto del código (verificación de email y registro)...
     if(empty($errors)){
-        $pdo = getDbConnection();
-
-        // Verificar si el email ya existe
-        $sql_check_email = "SELECT id FROM usuario WHERE email = :email";
         try {
+            $pdo = getDbConnection();
+
+            // Verificar si el email ya existe (Tabla en Mayúsculas para Aiven)
+            $sql_check_email = "SELECT id FROM USUARIO WHERE email = :email";
             $stmt_check = $pdo->prepare($sql_check_email);
             $stmt_check->bindParam(':email', $email, PDO::PARAM_STR);
             $stmt_check->execute();
@@ -73,12 +68,13 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
             }
         } catch (PDOException $e) {
             error_log('Error al verificar email: ' . $e->getMessage());
-            $errors[] = "Error al verificar el email.";
+            $errors[] = "Error al verificar el email en la base de datos.";
         }
 
-        // Si no hay errores, proceder con el registro
+        // Si no hay errores después de la verificación, proceder con el registro
         if(empty($errors)){
-            $sql_insert = "INSERT INTO usuario (
+            // SQL con nombres de tabla USUARIO en mayúsculas
+            $sql_insert = "INSERT INTO USUARIO (
                             nombre, 
                             email, 
                             contrasena_hash, 
@@ -102,7 +98,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
                 $param_password_hash = password_hash($password, PASSWORD_DEFAULT);
                 $param_cargo = 'Nuevo Ingreso';
                 $param_salario_base = 0.0;
-                $param_id_rol = 2; // Cambiado a 2 que es USUARIO según tu esquema
+                $param_id_rol = 2; // Rol estándar de USUARIO
 
                 $stmt_insert->bindParam(':nombre', $nombre, PDO::PARAM_STR);
                 $stmt_insert->bindParam(':email', $email, PDO::PARAM_STR);
@@ -113,7 +109,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
 
                 if($stmt_insert->execute()){
                     $response['success'] = true;
-                    $response['message'] = "¡Registro exitoso!";
+                    $response['message'] = "¡Registro exitoso! Ya puedes iniciar sesión.";
                     $response['user_data'] = [
                         'nombre' => $nombre,
                         'email' => $email
@@ -121,19 +117,20 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
                 } else {
                     $errorInfo = $stmt_insert->errorInfo();
                     error_log("Error al ejecutar inserción: " . print_r($errorInfo, true));
-                    $response['message'] = "Error al registrar. Código: " . $errorInfo[1];
+                    $response['message'] = "No se pudo completar el registro. Inténtalo de nuevo.";
                 }
             } catch (PDOException $e) {
                 error_log('Error en inserción: ' . $e->getMessage());
-                $response['message'] = "Error interno: " . $e->getMessage();
+                $response['message'] = "Error interno del servidor al procesar el registro.";
             }
         }
     }
     
-    // Si hay errores, mostrarlos todos
+    // Si hay errores acumulados (validación o BD), sobrescribir respuesta
     if(!empty($errors)){
-        $response['message'] = implode("\n", $errors);
-        $response['errors'] = $errors; // Enviar todos los errores para depuración
+        $response['success'] = false;
+        $response['message'] = implode(" ", $errors);
+        $response['errors'] = $errors;
     }
 } else {
     $response['message'] = "Método no permitido.";
