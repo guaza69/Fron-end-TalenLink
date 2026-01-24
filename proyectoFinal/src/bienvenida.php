@@ -27,16 +27,16 @@ if (isset($_GET['status']) && isset($_GET['form'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TalentLink - ¡Encuentra tu próximo empleo!</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="<?= BASE_URL ?>styles/estilos.css">
+    <link rel="stylesheet" href="styles/estilos.css">
 </head>
 <body data-form-load="<?php echo $form_to_show_on_load; ?>">
     <div class="video-background">
         <video id="video1" class="video-layer active-video" autoplay loop muted playsinline>
-            <source src="<?= BASE_URL ?>video/Fondo.mp4" type="video/mp4">
+            <source src="video/Fondo.mp4" type="video/mp4">
             Tu navegador no soporta la etiqueta de video.
         </video>
         <video id="video2" class="video-layer" loop muted playsinline>
-            <source src="<?= BASE_URL ?>video/Fondo1.mp4" type="video/mp4">
+            <source src="video/Fondo1.mp4" type="video/mp4">
             Tu navegador no soporta la etiqueta de video.
         </video>
     </div>
@@ -98,8 +98,8 @@ if (isset($_GET['status']) && isset($_GET['form'])) {
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="<?= BASE_URL ?>js/video-crossfade.js"></script>
-    <script src="<?= BASE_URL ?>js/form-logic.js"></script>
+    <script src="js/video-crossfade.js"></script>
+    <script src="js/form-logic.js"></script>
 
     <script>
         // Lógica de visibilidad inicial sincronizada con el estado de PHP
