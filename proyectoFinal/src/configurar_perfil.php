@@ -182,64 +182,39 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
             case 'cv_upload':
                 if (isset($_FILES['cv_file']) && $_FILES['cv_file']['error'] == UPLOAD_ERR_OK) {
-                    $uploadDir = ROOT_PATH . 'uploads/cvs/';
-                    $useAltPath = false;
+                    $uploadDir = ROOT_PATH . 'src/uploads/cvs/';
 
-                    // Estrategia 1: Crear el directorio si no existe
+                    // Crear el directorio si no existe
                     if (!is_dir($uploadDir)) {
                         @mkdir($uploadDir, 0777, true);
                     }
                     
-                    // Estrategia 2: Intentar cambiar permisos
-                    if (is_dir($uploadDir)) {
-                        @chmod($uploadDir, 0777);
-                    }
-
-                    // Estrategia 3: Si falla, usar directorio temporal
-                    if (!is_dir($uploadDir) || !is_writable($uploadDir)) {
-                        $tempDir = sys_get_temp_dir();
+                    // Asegurar permisos
+                    @chmod($uploadDir, 0777);
                         if (is_writable($tempDir)) {
-                            $uploadDir = $tempDir . '/hrms_cvs/';
-                            if (!is_dir($uploadDir)) {
-                                @mkdir($uploadDir, 0777, true);
-                            }
-                            $useAltPath = true;
-                            error_log('Using temp directory for CVs: ' . $uploadDir);
-                        }
+                    
+                    // Validaciones y procesamiento de archivo
+                    $errors = [];
+                    $fileType = strtolower(pathinfo($_FILES['cv_file']['name'], PATHINFO_EXTENSION));
+                    $allowedTypes = ['pdf', 'doc', 'docx'];
+                    
+                    if (!in_array($fileType, $allowedTypes)) {
+                        $errors[] = "Solo se permiten archivos PDF, DOC y DOCX.";
                     }
 
-                    // Verificación final
-                    if (!is_dir($uploadDir) || !is_writable($uploadDir)) {
-                        $debugInfo = [
-                            'primary_dir' => ROOT_PATH . 'uploads/cvs/',
-                            'primary_exists' => is_dir(ROOT_PATH . 'uploads/cvs/'),
-                            'primary_writable' => is_writable(ROOT_PATH . 'uploads/cvs/'),
-                            'used_alt_path' => $useAltPath
-                        ];
-                        error_log('CV Upload impossible: ' . json_encode($debugInfo));
-                        $errors[] = "No se puede guardar el CV. El servidor no tiene directorios con permisos de escritura. Por favor, contacta al administrador.";
+                    if ($_FILES['cv_file']['size'] > 5 * 1024 * 1024) {
+                        $errors[] = "El archivo es demasiado grande (máximo 5MB).";
                     }
 
                     if (empty($errors)) {
-                        $fileName = uniqid('cv_') . '_' . basename($_FILES['cv_file']['name']);
+                        $fileName = md5(time() . $_FILES['cv_file']['name']) . '.' . $fileType;
                         $targetFilePath = $uploadDir . $fileName;
-                        $fileType = strtolower(pathinfo($targetFilePath, PATHINFO_EXTENSION));
 
-                        $allowedTypes = ['pdf', 'doc', 'docx'];
-                        if (!in_array($fileType, $allowedTypes)) {
-                            $errors[] = "Solo se permiten archivos PDF, DOC y DOCX.";
-                        }
+                        if (move_uploaded_file($_FILES['cv_file']['tmp_name'], $targetFilePath)) {
+                            $relativeFilePath = 'src/uploads/cvs/' . $fileName;
 
-                        if ($_FILES['cv_file']['size'] > 5 * 1024 * 1024) {
-                            $errors[] = "El archivo es demasiado grande (máximo 5MB).";
-                        }
-
-                        if (empty($errors)) {
-                            if (move_uploaded_file($_FILES['cv_file']['tmp_name'], $targetFilePath)) {
-                                $relativeFilePath = 'uploads/cvs/' . $fileName;
-
-                                try {
-                                    $stmt = $pdo->prepare("UPDATE USUARIO SET ruta_hdv = :ruta_hdv WHERE id = :id_usuario");
+                            try {
+                                $stmt = $pdo->prepare("UPDATE USUARIO SET ruta_hdv = :ruta_hdv WHERE id = :id_usuario");
                                     $stmt->bindParam(':id_usuario', $userId, PDO::PARAM_INT);
                                     $stmt->bindParam(':ruta_hdv', $relativeFilePath);
 
@@ -264,10 +239,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                             } else {
                                 $errors[] = 'Error al mover el archivo subido. Verifica que el directorio existe y tiene permisos de escritura.';
                                 error_log('Failed to move uploaded file from ' . $_FILES['cv_file']['tmp_name'] . ' to ' . $targetFilePath);
+                                $_SESSION ['message']  = implode('<br>', $errors);
+                                $_SESSION ['message_type'] = 'danger';
                             }
-                        } else {
-                            $_SESSION ['message']  = implode('<br>', $errors);
-                            $_SESSION ['message_type'] = 'danger';
+                    } else {
+                        $_SESSION ['message']  = implode('<br>', $errors);
+                        $_SESSION ['message_type'] = 'danger';
                         }
                     }
                 } else {
