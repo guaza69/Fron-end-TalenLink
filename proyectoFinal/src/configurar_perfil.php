@@ -191,8 +191,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     
                     // Asegurar permisos
                     @chmod($uploadDir, 0777);
-                        if (is_writable($tempDir)) {
-                    
+
                     // Validaciones y procesamiento de archivo
                     $errors = [];
                     $fileType = strtolower(pathinfo($_FILES['cv_file']['name'], PATHINFO_EXTENSION));
