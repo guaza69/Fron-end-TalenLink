@@ -1,6 +1,5 @@
 -- Crear la base de datos y seleccionarla
-CREATE DATABASE IF NOT EXISTS HRMS_DB;
-USE HRMS_DB;
+
 
 -- 1. Tablas Base
 CREATE TABLE IF NOT EXISTS ROL (
