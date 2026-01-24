@@ -402,8 +402,7 @@ try {
     <title>Mis Chats - TalentLink</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="<?= BASE_URL ?>styles/navbar_styles.css">
-    <link rel="stylesheet" href="<?= BASE_URL ?>styles/mis_chats.css">
+    <link rel="stylesheet" href="styles/mis_chats.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <!-- Importante: Asegúrate de que solo haya UNA línea como esta para cargar Bootstrap JS -->
     <!-- Si ya se carga en dashboard.php, no es necesario aquí. Pero para que este archivo funcione solo, lo incluyo. -->
