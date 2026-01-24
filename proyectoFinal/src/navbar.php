@@ -20,10 +20,25 @@ $currentPage = basename($_SERVER['PHP_SELF']);
 $defaultImage = BASE_URL . 'images/default-profile.jpg';
 $profileImage = $defaultImage;
 if (!empty($_SESSION['foto_perfil'])) {
-    $rutaAbsoluta = ROOT_PATH . 'uploads/profile_pictures/' . basename($_SESSION['foto_perfil']);
-    $rutaPublica = BASE_URL . 'uploads/profile_pictures/' . basename($_SESSION['foto_perfil']);
-    if (file_exists($rutaAbsoluta)) { // CORREGIDO: $rutaAbsuta a $rutaAbsoluta
-        $profileImage = $rutaPublica;
+    $dbPath = $_SESSION['foto_perfil'];
+    
+    // Intenta varias rutas posibles
+    $possiblePaths = [
+        ROOT_PATH . $dbPath,  // /var/www/html/uploads/profile_pictures/...
+        sys_get_temp_dir() . '/profile_pictures/' . basename($dbPath),  // /tmp/profile_pictures/...
+        ROOT_PATH . 'uploads/profile_pictures/' . basename($dbPath)  // Fallback
+    ];
+    
+    $fileFound = false;
+    foreach ($possiblePaths as $path) {
+        if (file_exists($path)) {
+            $fileFound = true;
+            break;
+        }
+    }
+    
+    if ($fileFound) {
+        $profileImage = BASE_URL . htmlspecialchars($dbPath);
     }
 }
 

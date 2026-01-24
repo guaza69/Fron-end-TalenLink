@@ -210,6 +210,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         $perfilData['departamento'] = $departamento;
                         $perfilData['pais'] = $pais;
                         $perfilData['foto_perfil'] = $fotoPerfilPath; // Actualiza también la ruta de la foto
+                        
+                        // IMPORTANTE: Actualizar la sesión con la nueva foto
+                        $_SESSION['foto_perfil'] = $fotoPerfilPath;
+                        
                         // Reevaluar el estado de perfil completo en la sesión
                         // 2. Actualizar estado de perfil completo
                         $_SESSION['profile_completed'] = isProfileComplete($userId);
@@ -858,16 +862,33 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" || isset($_GET['delete_skill'])) {
                                 // Configuración de rutas
                                 $defaultImage = BASE_URL . 'images/default-profile.jpg';
                                 $profileImage = $defaultImage;
+                                
                                 if (!empty($perfilData['foto_perfil'])) {
-                                // Construye la ruta completa del servidor
-                                $fullPath = ROOT_PATH . 'uploads/profile_pictures/' . basename($perfilData['foto_perfil']);
-                                // Construye la URL accesible públicamente
-                                $publicPath = BASE_URL . 'uploads/profile_pictures/' . basename($perfilData['foto_perfil']);
-                                if (file_exists($fullPath)) {
-                                    $profileImage = $publicPath;
-                                } else {
-                                error_log("Archivo de imagen no encontrado: $fullPath");
-                                }
+                                    // La ruta en la BD es 'uploads/profile_pictures/filename.jpg'
+                                    $dbPath = $perfilData['foto_perfil'];
+                                    
+                                    // Intenta varias rutas posibles
+                                    $possiblePaths = [
+                                        ROOT_PATH . $dbPath,  // /var/www/html/uploads/profile_pictures/...
+                                        sys_get_temp_dir() . '/profile_pictures/' . basename($dbPath),  // /tmp/profile_pictures/...
+                                        ROOT_PATH . 'uploads/profile_pictures/' . basename($dbPath)  // Fallback
+                                    ];
+                                    
+                                    $fileFound = false;
+                                    foreach ($possiblePaths as $path) {
+                                        if (file_exists($path)) {
+                                            $fileFound = true;
+                                            error_log("Profile image found at: $path");
+                                            break;
+                                        }
+                                    }
+                                    
+                                    if ($fileFound) {
+                                        // Mostrar la imagen desde la BD
+                                        $profileImage = BASE_URL . htmlspecialchars($dbPath);
+                                    } else {
+                                        error_log("Profile image not found. DB path: $dbPath. Checked paths: " . json_encode($possiblePaths));
+                                    }
                                 }
                                 ?>
     <img src="<?php echo $profileImage; ?>" alt="Foto de Perfil" class="img-thumbnail rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
