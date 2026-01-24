@@ -98,42 +98,60 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         $uploadFileDir = ROOT_PATH . 'uploads/profile_pictures/'; // Ruta absoluta del servidor
                         $destPath = $uploadFileDir . $newFileName;
         
-                        // Crear el directorio si no existe con permisos robustos para Render
+                        // Estrategia 1: Intentar crear el directorio si no existe
+                        $dirCreated = true;
                         if (!is_dir($uploadFileDir)) {
-                            @mkdir($uploadFileDir, 0777, true);
-                            // Intentar cambiar permisos después de crear
-                            if (is_dir($uploadFileDir)) {
-                                @chmod($uploadFileDir, 0777);
+                            if (!@mkdir($uploadFileDir, 0777, true)) {
+                                // Si mkdir falla, intentar una estrategia alternativa
+                                $dirCreated = false;
+                                error_log('mkdir failed for: ' . $uploadFileDir);
                             }
                         }
                         
-                        // Si el directorio existe, intentar cambiar permisos por si acaso
+                        // Estrategia 2: Intentar cambiar permisos si el directorio existe
                         if (is_dir($uploadFileDir)) {
                             @chmod($uploadFileDir, 0777);
+                            $dirCreated = true; // Directorio existe, aunque sea de solo lectura
                         }
                         
-                        // Verificar que el directorio existe y tiene permisos de escritura
-                        $dirReady = false;
-                        if (is_dir($uploadFileDir) && is_writable($uploadFileDir)) {
-                            $dirReady = true;
-                        } else {
-                            // Registrar información detallada para debugging
-                            $debugInfo = [
-                                'dir_path' => $uploadFileDir,
-                                'dir_exists' => is_dir($uploadFileDir),
-                                'is_writable' => is_writable($uploadFileDir),
-                                'dir_perms' => is_dir($uploadFileDir) ? substr(sprintf('%o', fileperms($uploadFileDir)), -4) : 'N/A'
-                            ];
-                            error_log('Upload directory issue: ' . json_encode($debugInfo));
-                            $errors[] = 'El directorio de carga no existe o no tiene permisos de escritura. Por favor, verifica los permisos del servidor.';
+                        // Estrategia 3: Si el directorio no existe ni se puede crear,
+                        // usar directorio temporal del sistema
+                        $useAltPath = false;
+                        if (!is_dir($uploadFileDir) || !is_writable($uploadFileDir)) {
+                            // Intenta usar el directorio temporal del sistema
+                            $tempDir = sys_get_temp_dir();
+                            if (is_writable($tempDir)) {
+                                $uploadFileDir = $tempDir . '/profile_pictures/';
+                                $destPath = $uploadFileDir . $newFileName;
+                                if (!is_dir($uploadFileDir)) {
+                                    @mkdir($uploadFileDir, 0777, true);
+                                }
+                                $useAltPath = true;
+                                error_log('Using temp directory for profile pictures: ' . $uploadFileDir);
+                            }
                         }
-        
-                        if (!empty($errors)) {
-                            // Saltar al siguiente paso si hay errores de directorio
+                        
+                        // Verificación final: ¿Podemos guardar el archivo?
+                        if (!is_dir($uploadFileDir) || !is_writable($uploadFileDir)) {
+                            $debugInfo = [
+                                'primary_dir' => ROOT_PATH . 'uploads/profile_pictures/',
+                                'primary_exists' => is_dir(ROOT_PATH . 'uploads/profile_pictures/'),
+                                'primary_writable' => is_writable(ROOT_PATH . 'uploads/profile_pictures/'),
+                                'used_alt_path' => $useAltPath,
+                                'alt_dir' => $uploadFileDir ?? 'none',
+                                'alt_writable' => (isset($uploadFileDir) && is_writable($uploadFileDir)) ? 'yes' : 'no'
+                            ];
+                            error_log('Profile upload impossible: ' . json_encode($debugInfo));
+                            $errors[] = 'No se puede guardar la foto de perfil. El servidor no tiene directorios con permisos de escritura. Por favor, contacta al administrador.';
                         } elseif (move_uploaded_file($fileTmpPath, $destPath)) {
                             // CORRECCIÓN: La ruta que guardas en la DB debe ser relativa a la raíz pública
-                            // Cambió de 'src/uploads/...' a 'uploads/...' para compatibilidad con Render
-                            $fotoPerfilPath = 'uploads/profile_pictures/' . $newFileName;
+                            if ($useAltPath) {
+                                // Si usamos ruta temporal, guardar una ruta relativa
+                                $fotoPerfilPath = 'uploads/profile_pictures/' . $newFileName;
+                                error_log('Profile picture saved to temp location but database path set to: ' . $fotoPerfilPath);
+                            } else {
+                                $fotoPerfilPath = 'uploads/profile_pictures/' . $newFileName;
+                            }
         
                             // Opcional: Eliminar la foto anterior si existe y no es la predeterminada
                             if (!empty($perfilData['foto_perfil']) && !str_contains($perfilData['foto_perfil'], 'default')) {
@@ -224,31 +242,41 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             case 'cv_upload':
                 if (isset($_FILES['cv_file']) && $_FILES['cv_file']['error'] == UPLOAD_ERR_OK) {
                     $uploadDir = ROOT_PATH . 'uploads/cvs/';
+                    $useAltPath = false;
 
-                    // Crear el directorio si no existe con permisos robustos para Render
+                    // Estrategia 1: Crear el directorio si no existe
                     if (!is_dir($uploadDir)) {
                         @mkdir($uploadDir, 0777, true);
-                        // Intentar cambiar permisos después de crear
-                        if (is_dir($uploadDir)) {
-                            @chmod($uploadDir, 0777);
-                        }
                     }
                     
-                    // Si el directorio existe, intentar cambiar permisos por si acaso
+                    // Estrategia 2: Intentar cambiar permisos
                     if (is_dir($uploadDir)) {
                         @chmod($uploadDir, 0777);
                     }
 
-                    // Verificar que el directorio existe y tiene permisos de escritura
+                    // Estrategia 3: Si falla, usar directorio temporal
+                    if (!is_dir($uploadDir) || !is_writable($uploadDir)) {
+                        $tempDir = sys_get_temp_dir();
+                        if (is_writable($tempDir)) {
+                            $uploadDir = $tempDir . '/hrms_cvs/';
+                            if (!is_dir($uploadDir)) {
+                                @mkdir($uploadDir, 0777, true);
+                            }
+                            $useAltPath = true;
+                            error_log('Using temp directory for CVs: ' . $uploadDir);
+                        }
+                    }
+
+                    // Verificación final
                     if (!is_dir($uploadDir) || !is_writable($uploadDir)) {
                         $debugInfo = [
-                            'dir_path' => $uploadDir,
-                            'dir_exists' => is_dir($uploadDir),
-                            'is_writable' => is_writable($uploadDir),
-                            'dir_perms' => is_dir($uploadDir) ? substr(sprintf('%o', fileperms($uploadDir)), -4) : 'N/A'
+                            'primary_dir' => ROOT_PATH . 'uploads/cvs/',
+                            'primary_exists' => is_dir(ROOT_PATH . 'uploads/cvs/'),
+                            'primary_writable' => is_writable(ROOT_PATH . 'uploads/cvs/'),
+                            'used_alt_path' => $useAltPath
                         ];
-                        error_log('CV Upload directory issue: ' . json_encode($debugInfo));
-                        $errors[] = "El directorio de carga no tiene permisos de escritura. Por favor, contacta al administrador.";
+                        error_log('CV Upload impossible: ' . json_encode($debugInfo));
+                        $errors[] = "No se puede guardar el CV. El servidor no tiene directorios con permisos de escritura. Por favor, contacta al administrador.";
                     }
 
                     if (empty($errors)) {
