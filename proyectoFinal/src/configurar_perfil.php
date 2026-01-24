@@ -602,7 +602,7 @@ try {
 // --- Cargar datos de experiencia, estudios y habilidades para mostrarlos en sus respectivas secciones ---
 $experiencias = [];
 try {
-    $stmt = $pdo->prepare("SELECT * FROM experiencia_laboral WHERE id_usuario = :id_usuario ORDER BY fecha_inicio DESC");
+    $stmt = $pdo->prepare("SELECT * FROM EXPERIENCIA_LABORAL WHERE id_usuario = :id_usuario ORDER BY fecha_inicio DESC");
     $stmt->bindParam(':id_usuario', $userId, PDO::PARAM_INT);
     $stmt->execute();
     $experiencias = $stmt->fetchAll(PDO::FETCH_ASSOC);
