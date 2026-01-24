@@ -275,10 +275,6 @@ try {
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link <?= $currentPage == 'configurar_perfil.php' ? 'active' : '' ?>" href="<?= BASE_URL ?>configurar_perfil.php">Mi Perfil</a>
-                </li>
-
-                <li class="nav-item">
                     <a class="nav-link <?= $currentPage == 'ofertas_empleo.php' ? 'active' : '' ?>" href="<?= BASE_URL ?>ofertas_empleo.php">Ofertas de Empleo</a>
                 </li>
 
