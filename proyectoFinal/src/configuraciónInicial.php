@@ -31,9 +31,15 @@ error_reporting($is_local ? E_ALL : 0);
 if (!defined('BASE_URL')) {
     $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https://" : "http://";
     $host = $_SERVER['HTTP_HOST'];
-    if (strpos($_SERVER['REQUEST_URI'], 'proyectoFinal') !== false) {
+    $request_uri = $_SERVER['REQUEST_URI'];
+    
+    // Detectar si estamos en localhost (desarrollo con carpeta proyectoFinal)
+    // o en Render (donde los archivos están en raíz de /var/www/html)
+    if ($host === 'localhost' || strpos($host, '127.0.0.1') !== false || strpos($host, '::1') !== false) {
+        // Entorno local
         define('BASE_URL', $protocol . $host . '/proyectoFinal/src/');
     } else {
+        // Entorno de producción (Render, etc.)
         define('BASE_URL', $protocol . $host . '/');
     }
 }
