@@ -1,0 +1,208 @@
+/* dashboard_styles.css */
+
+/* Variables de color globales para el dashboard */
+:root {
+    --primary-color: #007bff; /* Azul primario de Bootstrap */
+    --secondary-color: #e2f0fe; /* Azul claro para fondos y hover */
+    --text-color: #333; /* Color de texto oscuro para legibilidad */
+    --light-text-color: #6c757d; /* Gris para texto secundario */
+    --navbar-bg-dark: #343a40; /* Fondo oscuro para la navbar (variable, no usada aquí) */
+}
+
+body {
+    font-family: 'Arial', sans-serif;
+    background-color: #f8f9fa; /* Un gris muy claro para el fondo general del body */
+    color: var(--text-color);
+}
+
+/* --- Estilos para el Panel de Notificaciones --- */
+/* Nota: Estos estilos son para el dropdown de notificaciones que se abre desde la navbar */
+
+.notifications-dropdown .nav-link {
+    position: relative;
+    padding-right: 1.5rem; /* Espacio para el badge */
+    /* El color del ícono del nav-link dentro de la navbar se definirá en navbar_styles.css */
+}
+
+.notification-badge {
+    position: absolute;
+    top: 5px; /* Ajusta la posición vertical del badge */
+    right: 5px; /* Ajusta la posición horizontal del badge */
+    padding: 0.35em 0.6em; /* Tamaño del badge */
+    font-size: 0.75em; /* Tamaño de fuente del badge */
+    line-height: 1;
+    border-radius: 50%; /* Asegura que sea un círculo */
+    background-color: #dc3545 !important;
+    color: white;
+    z-index: 100; /* Asegura que esté sobre otros elementos */
+}
+
+.notifications-menu {
+    width: 350px; /* Ancho del menú desplegable */
+    background-color: white !important; /* Fondo blanco forzado para el menú de notificaciones */
+    color: #212529; /* Texto oscuro para contraste */
+    max-height: 400px; /* Altura máxima con scroll si hay muchas notificaciones */
+    overflow-y: auto; /* Habilita scroll si el contenido excede el max-height */
+    border-radius: 0.5rem; /* Bordes redondeados */
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important; /* Sombra forzada */
+    padding: 0; /* Elimina padding por defecto del dropdown */
+}
+
+.notifications-menu .dropdown-header {
+    background-color: var(--primary-color); /* Fondo azul para el encabezado */
+    color: white; /* Texto blanco sobre el fondo azul para buena legibilidad */
+    padding: 1rem;
+    font-weight: bold;
+    border-top-left-radius: 0.5rem;
+    border-top-right-radius: 0.5rem;
+}
+
+.notifications-menu .dropdown-divider {
+    margin: 0; /* Elimina margen por defecto del divisor */
+}
+
+.notification-item {
+    padding: 1rem;
+    white-space: normal; /* Permite que el texto se ajuste */
+    display: flex;
+    align-items: flex-start; /* Alinea los elementos al inicio */
+    font-size: 0.9rem;
+    background-color: white; /* Fondo blanco por defecto */
+    color: #212529; /* Color de texto oscuro para las notificaciones individuales */
+    transition: background-color 0.2s ease, color 0.2s ease; /* Suaviza la transición */
+}
+
+.notification-item:hover {
+    background-color: var(--primary-color); /* Fondo azul al pasar el ratón */
+    color: white; /* Texto blanco al pasar el ratón */
+}
+
+.notification-item.read {
+    opacity: 0.7; /* Ligeramente más tenue si la notificación está leída */
+}
+
+.notification-item .notification-icon {
+    font-size: 1.2rem; /* Tamaño del icono */
+    line-height: 1.5rem; /* Asegura que el icono esté centrado verticalmente */
+    width: 30px; /* Ancho fijo para el icono */
+    text-align: center;
+}
+
+.notification-item .notification-message {
+    line-height: 1.3;
+}
+
+.notifications-menu .view-all-notifications {
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    color: var(--primary-color); /* Texto azul para el enlace "Ver todas" */
+    text-align: center;
+    background-color: #f8f9fa; /* Fondo ligero para este enlace */
+    border-bottom-left-radius: 0.5rem;
+    border-bottom-right-radius: 0.5rem;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.notifications-menu .view-all-notifications:hover {
+    background-color: var(--secondary-color);
+}
+
+/* Estilos de las tarjetas (cards) */
+.card {
+    border: none;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.card-header {
+    background-color: var(--primary-color);
+    color: white;
+    font-weight: bold;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+    border-top-left-radius: 0.5rem;
+    border-top-right-radius: 0.5rem;
+}
+
+.card-body .btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.card-body .btn-primary:hover {
+    background-color: #0056b3; /* Un azul más oscuro al hover */
+    border-color: #0056b3;
+}
+
+/* Estilos para el banner de perfil incompleto */
+.alert-warning {
+    background-color: #fff3cd;
+    border-color: #ffecb5;
+    color: #664d03;
+    border-radius: 0.5rem;
+    padding: 1rem 1.5rem;
+}
+
+.alert-warning .alert-link {
+    color: #664d03;
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+.alert-warning .alert-link:hover {
+    color: #333;
+}
+
+/* Estilo para el contenedor de añadir habilidades */
+.skill-input-container {
+    display: flex;
+    align-items: stretch; /* Asegura misma altura */
+    max-width: 500px; /* Ancho máximo */
+    margin-bottom: 1rem;
+}
+
+/* Estilo para el input */
+.skill-input-container input[type="text"] {
+    flex-grow: 1;
+    padding: 0.5rem 1rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.25rem 0 0 0.25rem;
+    height: auto; /* Altura automática */
+}
+
+/* Estilo para el botón */
+.skill-input-container .btn-add-skill {
+    border-radius: 0 0.25rem 0.25rem 0;
+    padding: 0.5rem 1rem;
+    white-space: nowrap; /* Evita que el texto se divida */
+}
+
+.empresa-seccion {
+    position: relative;
+    overflow: hidden;
+}
+
+.fade-slide { opacity: 0; transform: translateX(20px); transition: opacity .3s ease, transform .3s ease; }
+.fade-slide.show { opacity: 1; transform: translateX(0); }
+
+
+.fade-slide-enter {
+    opacity: 0;
+    transform: translateX(100%);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.fade-slide-enter-active {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.fade-slide-exit {
+    opacity: 1;
+    transform: translateX(0);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.fade-slide-exit-active {
+    opacity: 0;
+    transform: translateX(-100%);
+}

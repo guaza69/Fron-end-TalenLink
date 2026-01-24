@@ -1,0 +1,133 @@
+/* General container styling */
+.container {
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
+
+/* Company Info Card */
+.company-info-card {
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    background-color: #ffffff;
+    padding: 20px;
+    text-align: center;
+}
+
+.company-logo {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: contain; /* Use contain to show full logo */
+    border: 2px solid #eee;
+    background-color: #f8f8f8;
+    margin: 0 auto 15px auto;
+    display: block;
+}
+
+.company-info-card h3 {
+    color: #343a40;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.company-info-card p {
+    color: #6c757d;
+    margin-bottom: 5px;
+}
+
+.company-info-card p i {
+    color: #007bff;
+}
+
+/* User Cards */
+.user-card {
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    background-color: #ffffff;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.user-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+.user-avatar {
+    width: 100%;
+    height: 180px; /* Fixed height for avatars */
+    object-fit: cover;
+    border-bottom: 1px solid #eee;
+}
+
+.user-card .card-body {
+    padding: 15px;
+}
+
+.user-card .card-title {
+    font-weight: 600;
+    color: #343a40;
+    margin-bottom: 5px;
+}
+
+.user-card .card-text.text-muted {
+    font-size: 0.9em;
+    margin-bottom: 10px;
+}
+
+.user-card .badge {
+    padding: 6px 10px;
+    border-radius: 50rem; /* Pill shape */
+    font-size: 0.8em;
+    background-color: #6c757d; /* Default badge color */
+    color: #fff;
+}
+
+/* Buttons within user card */
+.user-card .btn-sm {
+    font-size: 0.85em;
+    padding: 6px 12px;
+    border-radius: 8px;
+}
+
+.user-card .btn-outline-primary {
+    color: #007bff;
+    border-color: #007bff;
+}
+
+.user-card .btn-outline-primary:hover {
+    background-color: #007bff;
+    color: #fff;
+}
+
+/* Checkbox styling */
+.user-checkbox {
+    transform: scale(1.2); /* Make checkbox slightly larger */
+    margin-right: 5px;
+}
+
+/* Modal for Group Chat */
+#createGroupChatModal .modal-body {
+    padding-bottom: 0;
+}
+
+#selectedUsersList {
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    margin-top: 10px;
+    margin-bottom: 15px;
+}
+
+#selectedUsersList .list-group-item {
+    border: none;
+    padding: 8px 15px;
+    background-color: #f8f9fa;
+    margin-bottom: 2px;
+    border-radius: 5px;
+}
+
+#selectedUsersList .list-group-item:last-child {
+    margin-bottom: 0;
+}
