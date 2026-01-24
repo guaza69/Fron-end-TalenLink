@@ -40,7 +40,15 @@ if (!defined('BASE_URL')) {
 
 // 4. RUTA RAÍZ DEL SISTEMA DE ARCHIVOS
 if (!defined('ROOT_PATH')) {
-    define('ROOT_PATH', realpath(__DIR__ . '/..') . '/');
+    // En Render: __DIR__ = /var/www/html, necesitamos /var/www/html/
+    // En local: __DIR__ = C:\xampp\htdocs\proyectoFinal\src, necesitamos C:\xampp\htdocs\proyectoFinal\
+    if (strpos(__DIR__, '/var/www/html') === 0) {
+        // Estamos en Render
+        define('ROOT_PATH', '/var/www/html/');
+    } else {
+        // Estamos en local
+        define('ROOT_PATH', realpath(__DIR__ . '/..') . '/');
+    }
 }
 
 // 5. CONFIGURACIÓN DE BASE DE DATOS (Variables de Render)

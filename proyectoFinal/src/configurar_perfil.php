@@ -182,7 +182,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
             case 'cv_upload':
                 if (isset($_FILES['cv_file']) && $_FILES['cv_file']['error'] == UPLOAD_ERR_OK) {
-                    $uploadDir = ROOT_PATH . 'src/uploads/cvs/';
+                    // En Render, ROOT_PATH = /var/www/html/, no necesita src/
+                    // En local, ROOT_PATH = .../proyectoFinal/, necesita src/
+                    $uploadDir = (strpos(ROOT_PATH, '/var/www/html') === 0) 
+                        ? ROOT_PATH . 'uploads/cvs/'
+                        : ROOT_PATH . 'src/uploads/cvs/';
 
                     // Crear el directorio si no existe
                     if (!is_dir($uploadDir)) {
@@ -210,7 +214,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         $targetFilePath = $uploadDir . $fileName;
 
                         if (move_uploaded_file($_FILES['cv_file']['tmp_name'], $targetFilePath)) {
-                            $relativeFilePath = 'src/uploads/cvs/' . $fileName;
+                            // La ruta relativa depende del entorno
+                            $relativeFilePath = (strpos(ROOT_PATH, '/var/www/html') === 0)
+                                ? 'uploads/cvs/' . $fileName
+                                : 'src/uploads/cvs/' . $fileName;
 
                             try {
                                 $stmt = $pdo->prepare("UPDATE USUARIO SET ruta_hdv = :ruta_hdv WHERE id = :id_usuario");
