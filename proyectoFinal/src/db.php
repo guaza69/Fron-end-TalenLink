@@ -1,17 +1,17 @@
 <?php
-// Usar las variables de entorno que configuraste en Render
-$serverName = getenv('DB_HOST'); 
-$database = getenv('DB_NAME');
-$uid = getenv('DB_USER');
-$pwd = getenv('DB_PASSWORD');
+$conn = mysqli_init();
 
-try {
-    // Azure SQL requiere obligatoriamente estos parámetros de encriptación
-    $conn = new PDO("sqlsrv:server=$serverName;Database=$database", $uid, $pwd);
-    $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    // echo "Conexión exitosa a Azure SQL"; 
-} catch (PDOException $e) {
-    error_log("Fallo de conexión: " . $e->getMessage());
+// Estas variables las toma de Render
+$host = getenv('DB_HOST');
+$user = getenv('DB_USER');
+$pass = getenv('DB_PASSWORD');
+$db   = getenv('DB_NAME');
+
+// Forzar conexión segura SSL (necesario para Azure MySQL)
+mysqli_ssl_set($conn, NULL, NULL, NULL, NULL, NULL);
+
+if (!mysqli_real_connect($conn, $host, $user, $pass, $db, 3306, NULL, MYSQLI_CLIENT_SSL)) {
+    error_log("Fallo de conexión: " . mysqli_connect_error());
     die("Error conectando a la base de datos.");
 }
 ?>
