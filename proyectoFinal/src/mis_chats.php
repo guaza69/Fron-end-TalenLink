@@ -411,9 +411,11 @@ try {
 <body>
 <?php include 'navbar.php'; ?>
 
-<div class="container chat-container">
-    <div class="conversations-sidebar">
-        <h4>Chats Activos</h4>
+<div class="container mt-4 mb-4">
+    <div class="chat-container">
+        <div class="conversations-sidebar">
+                    <div class="sidebar-header">
+                        <h4>Chats Activos</h4>
         <!-- Nuevo: Campo de búsqueda -->
         <div class="input-group mb-3">
             <input type="text" id="search-input" class="form-control" placeholder="Buscar chat por nombre..." value="<?= htmlspecialchars($searchQuery) ?>">
@@ -517,12 +519,14 @@ try {
             </form>
         <?php else: ?>
             <div class="message-input-area">
-                <textarea class="form-control" placeholder="Selecciona un chat para escribir..." rows="1" style="resize: none;" disabled></textarea>
-                <button class="btn btn-primary" disabled><i class="fas fa-paper-plane"></i> Enviar</button>
+                <textarea class="form-control" placeholder="Selecciona un chat en la barra lateral para escribir..." rows="1" style="resize: none;" disabled></textarea>
+                <button class="btn btn-primary" disabled><i class="fas fa-paper-plane px-1"></i></button>
             </div>
         <?php endif; ?>
     </div>
-</div>
+    </div>
+</div> <!-- Cierra chat-container -->
+</div> <!-- Cierra container mb-4 general -->
 
 <!-- Modal de Confirmación Personalizado -->
 <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">

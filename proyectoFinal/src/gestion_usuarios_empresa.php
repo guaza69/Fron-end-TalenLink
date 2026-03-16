@@ -265,65 +265,109 @@ try {
 }
 ?>
 <!-- Contenido HTML de la sección de gestión de usuarios -->
-<div class="d-flex justify-content-between align-items-center mb-3">
+<!-- Header y controles premium -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
     <div>
-        <button class="btn btn-primary me-2" onclick="abrirModal('trabajador')">Enviar Solicitud a Trabajador</button>
-        <button class="btn btn-secondary" onclick="abrirModal('contratador')">Enviar Solicitud a Contratador</button>
+        <h3 class="mb-1 text-dark fw-bold">Gestión de Equipo</h3>
+        <p class="text-muted mb-0">Administra los accesos y roles de los miembros de tu organización.</p>
     </div>
-    <input type="text" id="filtro-nombre" class="form-control w-50" placeholder="Buscar por nombre...">
-</div>
-
-<div class="row" id="lista-usuarios">
-    <?php foreach ($usuarios as $usuario): ?>
-        <div class="col-md-4 mb-3 usuario-item" data-nombre="<?= strtolower($usuario['nombre']) ?>">
-            <div class="card h-100">
-                <img src="<?= getProfileImageUrl($usuario['foto_perfil'] ?? null) ?>" class="card-img-top" alt="Foto de perfil" style="object-fit: cover; height: 200px;">
-                <div class="card-body">
-                    <h5 class="card-title"><?= htmlspecialchars($usuario['nombre']) ?></h5>
-                    <p class="card-text"><?= htmlspecialchars($usuario['email']) ?></p>
-                    <p class="card-text">
-                        <span class="badge bg-<?= $usuario['id_rol_empresa'] == 1 ? 'primary' : ($usuario['id_rol_empresa'] == 2 ? 'info' : 'secondary') ?>">
-                            <?= htmlspecialchars($usuario['nombre_rol_empresa']) ?>
-                        </span>
-                    </p>
-                    <div class="d-flex gap-2 mt-3">
-                        <?php if ($usuario['id_rol_empresa'] != 1): // No se puede eliminar al administrador principal ?>
-                            <form method="POST" class="d-inline delete-user-form">
-                                <input type="hidden" name="eliminar_usuario_id" value="<?= $usuario['id'] ?>">
-                                <button type="submit" class="btn btn-danger btn-sm">Eliminar de la empresa</button>
-                            </form>
-                        <?php else: ?>
-                            <span class="badge bg-primary">Administrador Principal</span>
-                        <?php endif; ?>
-
-                        <?php if (in_array($userRolEmpresa, [1, 2]) && $usuario['id'] != $userId): // Solo contratadores/admins pueden ver estos botones, y no para ellos mismos ?>
-                            <button type="button" class="btn btn-info btn-sm"
-                                data-bs-toggle="modal" data-bs-target="#modalSeguimientoDesempeno"
-                                data-user-id="<?= $usuario['id'] ?>" data-user-name="<?= htmlspecialchars($usuario['nombre']) ?>">
-                                <i class="fas fa-chart-line"></i> Desempeño
-                            </button>
-                            <a href="<?= BASE_URL ?>generar_nominas.php?id_empleado=<?= $usuario['id'] ?>" class="btn btn-success btn-sm">
-                                <i class="fas fa-money-bill-wave"></i> Nómina
-                            </a>
-                        <?php endif; ?>
-                    </div>
-                </div>
-            </div>
+    <div class="d-flex flex-wrap gap-2">
+        <div class="position-relative">
+            <i class="fas fa-search position-absolute text-muted" style="top:50%; transform:translateY(-50%); left:12px;"></i>
+            <input type="text" id="filtro-nombre" class="form-control" placeholder="Buscar usuario..." style="max-width: 250px; padding-left: 35px; border-radius:12px;">
         </div>
-    <?php endforeach; ?>
+        <button class="btn btn-outline-primary" style="border-radius:12px; font-weight:600; border-width: 2px;" onclick="abrirModal('contratador')">
+            <i class="fas fa-user-tie me-1"></i> Añadir Contratador
+        </button>
+        <button class="btn btn-premium m-0 text-white" style="padding: 0.5rem 1.25rem; font-size: 0.95rem; border-radius: 12px; height:auto;" onclick="abrirModal('trabajador')">
+            <i class="fas fa-user-plus me-1"></i> Invitar Trabajador
+        </button>
+    </div>
 </div>
 
-<!-- Modal para enviar solicitud de contratación por DNI -->
+<!-- Tabla Premium de Usuarios -->
+<div class="card shadow-sm border-0" style="border-radius: 12px; overflow: hidden;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" style="font-size: 0.95rem;">
+                <thead class="bg-light text-muted" style="border-bottom: 2px solid #f1f5f9;">
+                    <tr>
+                        <th class="ps-4 fw-semibold border-0 py-3" style="width: 40%;">Usuario</th>
+                        <th class="fw-semibold border-0 py-3" style="width: 20%;">Rol</th>
+                        <th class="fw-semibold border-0 py-3" style="width: 25%;">Email</th>
+                        <th class="text-end pe-4 fw-semibold border-0 py-3">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="lista-usuarios">
+                    <?php if (empty($usuarios)): ?>
+                        <tr><td colspan="4" class="text-center py-4 text-muted">No hay usuarios en la empresa.</td></tr>
+                    <?php endif; ?>
+                    
+                    <?php foreach ($usuarios as $usuario): ?>
+                        <tr class="usuario-item bg-white" data-nombre="<?= strtolower($usuario['nombre']) ?>" style="border-bottom: 1px solid #f8fafc;">
+                            <td class="ps-4 py-3">
+                                <div class="d-flex align-items-center">
+                                    <img src="<?= getProfileImageUrl($usuario['foto_perfil'] ?? null) ?>" 
+                                         alt="Avatar" 
+                                         class="rounded-circle me-3 border" 
+                                         style="width: 42px; height: 42px; object-fit: cover;">
+                                    <div>
+                                        <div class="fw-semibold text-dark mb-0">
+                                            <?= htmlspecialchars($usuario['nombre']) ?>
+                                            <?php if ($usuario['id'] == $userId) echo '<span class="text-muted ms-1" style="font-size:0.85em;">(Tú)</span>'; ?>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3">
+                                <span class="badge" style="background-color: <?= $usuario['id_rol_empresa'] == 1 ? '#e0e7ff; color: #4338ca;' : ($usuario['id_rol_empresa'] == 2 ? '#dbeafe; color: #1e40af;' : '#f1f5f9; color: #475569;') ?>; padding: 6px 12px; font-weight: 500; border-radius: 6px;">
+                                    <?= htmlspecialchars($usuario['nombre_rol_empresa']) ?>
+                                </span>
+                            </td>
+                            <td class="py-3 text-muted">
+                                <?= htmlspecialchars($usuario['email']) ?>
+                            </td>
+                            <td class="text-end pe-4 py-3">
+                                <div class="d-flex justify-content-end gap-2 align-items-center">
+                                    <?php if (in_array($userRolEmpresa, [1, 2]) && $usuario['id'] != $userId): ?>
+                                        <button type="button" class="btn btn-sm btn-light border" title="Desempeño"
+                                            data-bs-toggle="modal" data-bs-target="#modalSeguimientoDesempeno"
+                                            data-user-id="<?= $usuario['id'] ?>" data-user-name="<?= htmlspecialchars($usuario['nombre']) ?>">
+                                            <i class="fas fa-chart-line text-primary"></i>
+                                        </button>
+                                        <a href="<?= BASE_URL ?>generar_nominas.php?id_empleado=<?= $usuario['id'] ?>" class="btn btn-sm btn-light border" title="Nómina">
+                                            <i class="fas fa-file-invoice-dollar text-success"></i>
+                                        </a>
+                                    <?php endif; ?>
+                                    
+                                    <?php if ($usuario['id_rol_empresa'] != 1): ?>
+                                        <form method="POST" class="d-inline delete-user-form m-0 p-0">
+                                            <input type="hidden" name="eliminar_usuario_id" value="<?= $usuario['id'] ?>">
+                                            <button type="submit" class="btn btn-sm btn-light border text-danger" title="Eliminar de empresa">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
 <div class="modal fade" id="modalAgregarUsuario" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog">
-    <form id="formSendHiringRequestByDNI" method="POST">
+  <div class="modal-dialog modal-dialog-centered">
+    <form id="formSendHiringRequestByDNI" method="POST" class="w-100">
       <input type="hidden" name="action" value="send_hiring_request_by_dni">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Enviar Solicitud de Contratación a <span id="tipoUsuarioText"></span></h5>
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header bg-light border-0 px-4 py-3">
+          <h5 class="modal-title fw-bold text-dark"><i class="fas fa-paper-plane text-primary me-2"></i>Enviar Solicitud a <span id="tipoUsuarioText" class="text-primary"></span></h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
-        <div class="modal-body">
+        <div class="modal-body px-4 pt-4">
           <div class="mb-3">
             <label class="form-label">DNI del usuario:</label>
             <input type="text" name="dni_usuario" class="form-control" required>
@@ -350,9 +394,9 @@ try {
           </div>
 
         </div>
-        <div class="modal-footer">
-          <button type="submit" class="btn btn-primary">Enviar Solicitud</button>
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <div class="modal-footer border-0 px-4 pb-4 bg-white">
+          <button type="button" class="btn btn-light border fw-bold" data-bs-dismiss="modal" style="border-radius:10px;">Cancelar</button>
+          <button type="submit" class="btn btn-premium m-0 text-white" style="border-radius:10px;">Enviar Solicitud</button>
         </div>
       </div>
     </form>
@@ -361,16 +405,16 @@ try {
 
 <!-- Modal para Seguimiento de Desempeño -->
 <div class="modal fade" id="modalSeguimientoDesempeno" tabindex="-1" aria-labelledby="modalSeguimientoDesempenoLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg">
-    <form method="POST">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <form method="POST" class="w-100">
       <input type="hidden" name="form_type" value="seguimiento_desempeno">
       <input type="hidden" name="id_usuario_evaluado" id="idUsuarioEvaluado">
-      <div class="modal-content">
-        <div class="modal-header bg-info text-white">
-          <h5 class="modal-title" id="modalSeguimientoDesempenoLabel">Seguimiento de Desempeño para <span id="nombreUsuarioEvaluado"></span></h5>
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header bg-light border-0 px-4 py-3">
+          <h5 class="modal-title fw-bold text-dark" id="modalSeguimientoDesempenoLabel"><i class="fas fa-chart-line" style="color:#00b894;"></i> Desempeño: <span id="nombreUsuarioEvaluado" style="color:#00b894;"></span></h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
         </div>
-        <div class="modal-body">
+        <div class="modal-body px-4 pt-4">
           <div class="mb-3">
             <label for="fecha_evaluacion" class="form-label">Fecha de Evaluación:</label>
             <input type="date" name="fecha_evaluacion" id="fecha_evaluacion" class="form-control" value="<?= date('Y-m-d') ?>" required>
@@ -398,9 +442,9 @@ try {
             <textarea class="form-control" id="objetivos_logrados" name="objetivos_logrados" rows="3" maxlength="500"></textarea>
           </div>
         </div>
-        <div class="modal-footer">
-          <button type="submit" class="btn btn-primary">Guardar Seguimiento</button>
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <div class="modal-footer border-0 px-4 pb-4 bg-white">
+          <button type="button" class="btn btn-light border fw-bold" data-bs-dismiss="modal" style="border-radius:10px;">Cancelar</button>
+          <button type="submit" class="btn btn-premium m-0 text-white" style="border-radius:10px;">Guardar Desempeño</button>
         </div>
       </div>
     </form>

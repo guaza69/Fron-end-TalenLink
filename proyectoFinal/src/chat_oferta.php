@@ -261,7 +261,6 @@ if (isset($_GET['ajax']) && $_GET['ajax'] == '1') {
     $mensajes = $stmt->fetchAll(PDO::FETCH_ASSOC);
     
     // Generar solo la parte de los mensajes para la actualización AJAX
-    echo '<div id="messages-container" class="chat-messages">';
     if (empty($mensajes)): ?>
         <div class="text-center text-muted py-5">
             <i class="fas fa-comments fa-3x mb-3 opacity-50"></i>
@@ -272,6 +271,12 @@ if (isset($_GET['ajax']) && $_GET['ajax'] == '1') {
         <?php foreach ($mensajes as $msg): ?>
             <div class="message <?= $msg['id_remitente'] == $userId ? 'sent' : 'received' ?>">
                 <?php if ($msg['id_remitente'] != $userId && $esChatGrupal): ?>
+                    <div class="message-sender">
+                        <img src="<?= getProfileImageUrl($msg['foto_perfil'] ?? null) ?>" 
+                            class="sender-avatar" alt="Avatar">
+                        <?= htmlspecialchars($msg['nombre']) ?>
+                    </div>
+                <?php elseif ($msg['id_remitente'] != $userId && $esChatPrivado): ?>
                     <div class="message-sender">
                         <img src="<?= getProfileImageUrl($msg['foto_perfil'] ?? null) ?>" 
                             class="sender-avatar" alt="Avatar">
@@ -291,7 +296,6 @@ if (isset($_GET['ajax']) && $_GET['ajax'] == '1') {
             </div>
         <?php endforeach; ?>
     <?php endif;
-    echo '</div>'; // Cerrar messages-container
     exit(); // Terminar ejecución para la solicitud AJAX
 }
 
@@ -316,62 +320,88 @@ $mensajes = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <link rel="stylesheet" href="<?= BASE_URL ?>styles/chat_styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
+        body {
+            background-color: #f8fafc;
+        }
         .participantes-sidebar {
-            width: 250px;
-            border-right: 1px solid #dee2e6;
-            background-color: #f8f9fa;
+            width: 280px;
+            border-right: 1px solid #e2e8f0;
+            background-color: #ffffff;
         }
         .chat-container {
             display: flex;
-            height: 80vh;
-            border-radius: 8px;
+            height: calc(100vh - 120px);
+            border-radius: 16px;
             overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+            background: white;
+            margin-top: 1rem;
         }
         .chat-main {
             flex: 1;
             display: flex;
             flex-direction: column;
+            background-color: #ffffff;
         }
         .chat-header {
-            background-color: #0d6efd;
-            color: white;
-            padding: 12px 16px;
+            background-color: #ffffff;
+            color: #0f172a;
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+        .chat-header h4 {
+            font-weight: 600;
         }
         .chat-messages {
             flex: 1;
             overflow-y: auto;
-            padding: 16px;
-            background-color: #f0f2f5;
+            padding: 2rem;
+            background-color: #f8fafc;
+            display: flex;
+            flex-direction: column;
         }
         .chat-input {
             background-color: white;
-            padding: 12px 16px;
-            border-top: 1px solid #dee2e6;
+            padding: 1.5rem;
+            border-top: 1px solid #e2e8f0;
         }
         .message {
-            max-width: 70%;
-            margin-bottom: 12px;
-            padding: 8px 12px;
-            border-radius: 8px;
+            max-width: 65%;
+            margin-bottom: 1rem;
+            padding: 12px 16px;
+            border-radius: 18px;
             position: relative;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            animation: fadeIn 0.3s ease-out;
         }
         .message.sent {
-            background-color: #d1e7dd;
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+            color: white;
             margin-left: auto;
-            border-bottom-right-radius: 0;
+            border-bottom-right-radius: 4px;
         }
         .message.received {
             background-color: white;
+            color: #334155;
             margin-right: auto;
-            border-bottom-left-radius: 0;
-            box-shadow: 0 1px 1px rgba(0,0,0,0.1);
+            border-bottom-left-radius: 4px;
+            border: 1px solid #e2e8f0;
         }
         .message-sender {
-            font-weight: bold;
-            font-size: 0.85rem;
-            margin-bottom: 4px;
+            font-weight: 500;
+            font-size: 0.8rem;
+            margin-bottom: 6px;
             display: flex;
             align-items: center;
+            color: #64748b;
+        }
+        .message.sent .message-sender {
+            color: #e0f2fe;
+            justify-content: flex-end;
         }
         .sender-avatar {
             width: 24px;
@@ -381,27 +411,65 @@ $mensajes = $stmt->fetchAll(PDO::FETCH_ASSOC);
             object-fit: cover;
         }
         .message-time {
-            font-size: 0.75rem;
-            color: #6c757d;
+            font-size: 0.7rem;
             text-align: right;
-            margin-top: 4px;
+            margin-top: 6px;
+        }
+        .message.received .message-time {
+            color: #94a3b8;
+        }
+        .message.sent .message-time {
+            color: rgba(255,255,255,0.8);
         }
         .message-form textarea {
             resize: none;
-            border-radius: 20px;
-            padding: 10px 15px;
+            border-radius: 24px;
+            padding: 12px 20px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            transition: all 0.2s;
+        }
+        .message-form textarea:focus {
+            background: white;
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+            outline: none;
+        }
+        .message-form .btn-primary {
+            background: #0ea5e9;
+            border: none;
+            border-radius: 24px;
+            padding: 0 24px;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            margin-left: 10px;
+        }
+        .message-form .btn-primary:hover {
+            background: #0284c7;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
         }
         .participant-item {
             transition: background-color 0.2s;
-            padding: 8px;
-            border-radius: 4px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            color: #334155;
+            font-weight: 500;
         }
         .participant-item:hover {
-            background-color: #e9ecef;
+            background-color: #f1f5f9;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
     </style>
 </head>
 <body>
+<?php include 'navbar.php'; ?>
 <div class="container py-4">
     <div class="chat-container shadow-sm">
         <?php if ($esChatGrupal): ?>
@@ -441,7 +509,7 @@ $mensajes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <?php endif; ?>
                             <?php endif; ?>
                         </h4>
-                        <small class="opacity-75">
+                        <small class="text-muted">
                             <?php if ($esChatGrupal): ?>
                                 <?= count($participantesChat) ?> participantes
                             <?php else: // Chat privado ?>
@@ -451,8 +519,8 @@ $mensajes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
                 </div>
                 <a href="<?= $esAdminEmpresa ? 'detalle_oferta.php?id='.$ofertaId : 'ofertas_empleo.php' ?>" 
-                class="btn btn-sm btn-outline-light">
-                    <i class="fas fa-arrow-left"></i> Volver
+                   class="btn btn-sm btn-outline-secondary" style="border-radius:8px; font-weight:500;">
+                    <i class="fas fa-arrow-left me-1"></i> Volver a Detalles
                 </a>
             </div>
             
@@ -530,10 +598,8 @@ function actualizarMensajes() {
     fetch(window.location.href + '&ajax=1')
         .then(response => response.text())
         .then(html => {
-            const tempDiv = document.createElement('div');
-            tempDiv.innerHTML = html;
-            const newMessages = tempDiv.querySelector('#messages-container').innerHTML;
-            if (messagesContainer.innerHTML !== newMessages) {
+            const newMessages = html.trim();
+            if (messagesContainer.innerHTML.trim() !== newMessages) {
                 const scrollPosition = messagesContainer.scrollTop;
                 const wasAtBottom = messagesContainer.scrollHeight - messagesContainer.clientHeight <= scrollPosition + 10;
                 

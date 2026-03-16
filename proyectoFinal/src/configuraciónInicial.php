@@ -31,7 +31,13 @@ error_reporting($is_local ? E_ALL : 0);
 if (!defined('BASE_URL')) {
     $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https://" : "http://";
     $host = $_SERVER['HTTP_HOST'];
-    if (strpos($_SERVER['REQUEST_URI'], 'proyectoFinal') !== false) {
+    $requestUri = $_SERVER['REQUEST_URI'];
+    
+    // Detectar automáticamente la ruta correcta extrayendo hasta la carpeta '/src/'
+    $srcPos = strpos($requestUri, '/src/');
+    if ($srcPos !== false) {
+        define('BASE_URL', $protocol . $host . substr($requestUri, 0, $srcPos) . '/src/');
+    } elseif (strpos($requestUri, 'proyectoFinal') !== false) {
         define('BASE_URL', $protocol . $host . '/proyectoFinal/src/');
     } else {
         define('BASE_URL', $protocol . $host . '/');
@@ -65,7 +71,7 @@ if (!defined('DB_USER')) {
     define('DB_USER', getenv('DB_USER') ?: 'root');
 }
 if (!defined('DB_PASS')) {
-    define('DB_PASS', getenv('DB_PASSWORD') ?: 'caragors1');
+    define('DB_PASS', getenv('DB_PASSWORD') ?: '');
 }
 
 // 6. CONEXIÓN PDO CON SOPORTE SSL (PARA AIVEN)

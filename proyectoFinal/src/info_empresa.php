@@ -70,73 +70,114 @@ try {
 }
 ?>
 
-<div class="container mt-4">
-    <h3 class="mb-3">Información de la Empresa</h3>
+<div class="company-info-card mx-auto" style="max-width: 900px;">
+    <div class="text-center mb-4">
+        <h3 class="fw-bold text-dark mb-1">Información Corporativa</h3>
+        <p class="text-muted">Administra los detalles base de la empresa para procesos y vacantes.</p>
+    </div>
 
     <?php if ($mensaje): ?>
-        <div class="alert alert-success"><?= htmlspecialchars($mensaje) ?></div>
+        <div class="alert alert-success border-0 bg-success bg-opacity-10 text-success fw-bold rounded-3 mb-4"><i class="fas fa-check-circle me-2"></i><?= htmlspecialchars($mensaje) ?></div>
     <?php elseif ($error): ?>
-        <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
+        <div class="alert alert-danger border-0 bg-danger bg-opacity-10 text-danger fw-bold rounded-3 mb-4"><i class="fas fa-exclamation-triangle me-2"></i><?= htmlspecialchars($error) ?></div>
     <?php endif; ?>
 
     <?php if ($empresa): ?>
         <form method="POST" enctype="multipart/form-data">
-            <?php if (!empty($empresa['logo_ruta'])): ?>
-                <div class="mb-3 text-center">
-                    <img src="<?= BASE_URL . 'uploads/logos_empresa/' . htmlspecialchars($empresa['logo_ruta']) ?>" alt="Logo de la empresa" style="max-height: 150px;">
+            
+            <div class="company-logo-wrapper position-relative" <?= $esAdmin ? 'onclick="document.getElementById(\'logo_input\').click()" title="Haz clic para cambiar logo"' : '' ?>>
+                <?php if (!empty($empresa['logo_ruta'])): ?>
+                    <img src="<?= BASE_URL . 'uploads/logos_empresa/' . htmlspecialchars($empresa['logo_ruta']) ?>" alt="Logo de la empresa" id="logo_preview">
+                <?php else: ?>
+                    <i class="fas fa-building company-logo-icon" id="logo_icon_placeholder"></i>
+                    <img src="" alt="Previsualización" id="logo_preview" style="display:none;">
+                <?php endif; ?>
+                
+                <?php if ($esAdmin): ?>
+                <div class="position-absolute w-100 h-100 top-0 start-0 d-flex flex-column align-items-center justify-content-center bg-dark bg-opacity-50 text-white rounded-3 opacity-0 hover-overlay transition" style="opacity: 0; transition: opacity 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0">
+                    <i class="fas fa-camera fs-4 mb-1"></i>
+                    <span style="font-size:0.8rem; font-weight:600;">Cambiar Logo</span>
                 </div>
-            <?php endif; ?>
+                <input type="file" name="logo_empresa" id="logo_input" class="d-none" accept="image/*" onchange="previewLogo(this)">
+                <?php endif; ?>
+            </div>
 
-            <div class="mb-3">
-                <label class="form-label">Nombre de la Empresa</label>
-                <input type="text" name="nombre_empresa" class="form-control" value="<?= htmlspecialchars($empresa['nombre_empresa']) ?>" <?= !$esAdmin ? 'readonly' : '' ?> required>
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Descripción</label>
-                <textarea name="descripcion" class="form-control" <?= !$esAdmin ? 'readonly' : '' ?>><?= htmlspecialchars($empresa['descripcion']) ?></textarea>
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Correo de Contacto</label>
-                <input type="email" name="email_contacto" class="form-control" value="<?= htmlspecialchars($empresa['email_contacto']) ?>" <?= !$esAdmin ? 'readonly' : '' ?> required>
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Teléfono</label>
-                <input type="text" name="telefono_contacto" class="form-control" value="<?= htmlspecialchars($empresa['telefono_contacto']) ?>" <?= !$esAdmin ? 'readonly' : '' ?>>
-            </div>
-            <div class="row">
-                <div class="col-md-4 mb-3">
-                    <label class="form-label">País</label>
+            <div class="row g-4 mt-2">
+                <div class="col-md-12">
+                    <label class="form-label form-label">Nombre de la Empresa</label>
+                    <input type="text" name="nombre_empresa" class="form-control" value="<?= htmlspecialchars($empresa['nombre_empresa']) ?>" <?= !$esAdmin ? 'readonly' : '' ?> required>
+                </div>
+                
+                <div class="col-md-12">
+                    <label class="form-label form-label">Descripción o Presentación</label>
+                    <textarea name="descripcion" class="form-control" rows="4" style="resize:none;" <?= !$esAdmin ? 'readonly' : '' ?>><?= htmlspecialchars($empresa['descripcion']) ?></textarea>
+                </div>
+                
+                <div class="col-md-6">
+                    <label class="form-label form-label"><i class="fas fa-envelope text-muted me-2"></i>Correo de Contacto</label>
+                    <input type="email" name="email_contacto" class="form-control" value="<?= htmlspecialchars($empresa['email_contacto']) ?>" <?= !$esAdmin ? 'readonly' : '' ?> required>
+                </div>
+                
+                <div class="col-md-6">
+                    <label class="form-label form-label"><i class="fas fa-phone text-muted me-2"></i>Teléfono / Celular</label>
+                    <input type="text" name="telefono_contacto" class="form-control" value="<?= htmlspecialchars($empresa['telefono_contacto']) ?>" <?= !$esAdmin ? 'readonly' : '' ?>>
+                </div>
+                
+                <div class="col-md-4">
+                    <label class="form-label form-label"><i class="fas fa-globe-americas text-muted me-2"></i>País</label>
                     <input type="text" name="pais" class="form-control" value="<?= htmlspecialchars($empresa['pais']) ?>" <?= !$esAdmin ? 'readonly' : '' ?>>
                 </div>
-                <div class="col-md-4 mb-3">
-                    <label class="form-label">Departamento</label>
+                
+                <div class="col-md-4">
+                    <label class="form-label form-label"><i class="fas fa-map-marker-alt text-muted me-2"></i>Estado / Depto</label>
                     <input type="text" name="departamento" class="form-control" value="<?= htmlspecialchars($empresa['departamento']) ?>" <?= !$esAdmin ? 'readonly' : '' ?>>
                 </div>
-                <div class="col-md-4 mb-3">
-                    <label class="form-label">Ciudad</label>
+                
+                <div class="col-md-4">
+                    <label class="form-label form-label"><i class="fas fa-city text-muted me-2"></i>Ciudad</label>
                     <input type="text" name="ciudad" class="form-control" value="<?= htmlspecialchars($empresa['ciudad']) ?>" <?= !$esAdmin ? 'readonly' : '' ?>>
                 </div>
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Sitio Web</label>
-                <input type="url" name="url_sitio_web" class="form-control" value="<?= htmlspecialchars($empresa['url_sitio_web']) ?>" <?= !$esAdmin ? 'readonly' : '' ?>>
-            </div>
 
-            <!-- Mostrar logo actual si existe -->
-
-
-            <!-- Subir nuevo logo si es admin -->
-            <?php if ($esAdmin): ?>
-                <div class="mb-3">
-                    <label class="form-label">Subir nuevo logo</label>
-                    <input type="file" name="logo_empresa" class="form-control" accept="image/*">
+                <div class="col-md-12">
+                    <label class="form-label form-label"><i class="fas fa-link text-muted me-2"></i>Sitio Web</label>
+                    <input type="url" name="url_sitio_web" class="form-control" placeholder="https://..." value="<?= htmlspecialchars($empresa['url_sitio_web']) ?>" <?= !$esAdmin ? 'readonly' : '' ?>>
                 </div>
-                <div class="text-end">
-                    <button type="submit" class="btn btn-primary">Actualizar Información</button>
+            </div>
+
+            <?php if ($esAdmin): ?>
+                <div class="text-center mt-5">
+                    <button type="submit" class="btn btn-premium w-100 justify-content-center">
+                        <i class="fas fa-save"></i> Guardar Cambios
+                    </button>
                 </div>
             <?php endif; ?>
         </form>
     <?php else: ?>
-        <div class="alert alert-warning">No se pudo cargar la información de la empresa.</div>
+        <div class="alert alert-warning border-0 bg-warning bg-opacity-10 text-warning-emphasis fw-bold rounded-3">
+            <i class="fas fa-info-circle me-2"></i> No se pudo cargar la información de la empresa.
+        </div>
     <?php endif; ?>
 </div>
+
+<script>
+// Script para previsualizar el logo de la empresa antes de guardarlo
+function previewLogo(input) {
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        
+        reader.onload = function(e) {
+            const preview = document.getElementById('logo_preview');
+            const placeholder = document.getElementById('logo_icon_placeholder');
+            
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+            
+            if (placeholder) {
+                placeholder.style.display = 'none';
+            }
+        }
+        
+        reader.readAsDataURL(input.files[0]); // convertir a base64 string
+    }
+}
+</script>

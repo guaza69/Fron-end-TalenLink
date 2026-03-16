@@ -180,19 +180,24 @@ $seccion = $_GET['seccion'] ?? 'informacion';
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="<?= BASE_URL ?>styles/dashboard_styles.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>styles/navbar_styles.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>styles/mi_empresa.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
 
 <?php include 'navbar.php'; ?>
 
-<div class="container mt-4">
-    <ul class="nav nav-tabs mb-4">
+<div class="container mt-4 mb-5">
+    <ul class="nav nav-pills premium-tabs justify-content-center mb-5">
         <li class="nav-item">
-            <a class="nav-link <?= $seccion === 'informacion' ? 'active' : '' ?>" href="?seccion=informacion">Información de la Empresa</a>
+            <a class="nav-link <?= $seccion === 'informacion' ? 'active' : '' ?>" href="?seccion=informacion">
+                <i class="fas fa-building me-2" style="color:#00b894;"></i>Información de la Empresa
+            </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link <?= $seccion === 'usuarios' ? 'active' : '' ?>" href="?seccion=usuarios">Gestión de Usuarios</a>
+            <a class="nav-link <?= $seccion === 'usuarios' ? 'active' : '' ?>" href="?seccion=usuarios">
+                <i class="fas fa-users-cog me-2" style="color:#0ea5e9;"></i>Gestión de Usuarios
+            </a>
         </li>
     </ul>
 

@@ -345,25 +345,26 @@ try {
         .status-Contratado { background-color: #6c757d; color: white; } /* Bootstrap secondary, should be handled by 'Oferta Aceptada' */
         .status-Rechazado { background-color: #6c757d; color: white; } /* Bootstrap secondary */
 
+        /* Estilos Premium Mínimos Adicionales para Consistencia */
+        .btn-premium, .btn-premium-danger, .btn-premium-info {
+            padding: 0.6rem 1.2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border: none;
+            color: #fff;
+        }
+        .btn-premium { background: linear-gradient(135deg, var(--primary-color), var(--hover-color)); }
+        .btn-premium:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,166,128,0.2); color: #fff; }
+        .btn-premium-danger { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+        .btn-premium-danger:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(239,68,68,0.2); }
+        .btn-premium-info { background: linear-gradient(135deg, #0ea5e9, #0369a1); }
+        .btn-premium-info:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(14,165,233,0.2); }
+
         /* Estilos para los modales personalizados */
         .modal-content.rounded-3 {
-            border-radius: 0.75rem !important;
-        }
-        .modal-content.shadow-lg {
-            box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.175) !important;
-        }
-        .modal-header.bg-light {
-            background-color: #f8f9fa !important;
-        }
-        .modal-footer.bg-light {
-            background-color: #f8f9fa !important;
-        }
-        .modal-title.fs-5 {
-            font-size: 1.25rem !important;
-            font-weight: 600;
-        }
-        .modal-body.text-secondary {
-            color: #6c757d !important;
+            border-radius: 1rem !important;
         }
     </style>
 </head>
@@ -421,14 +422,14 @@ try {
                                 </div>
                                 <div class="d-flex flex-column flex-md-row gap-2 ms-auto">
                                     <?php if ($postulacion['estado_postulacion'] == 'Postulado'): ?>
-                                        <button type="button" class="btn btn-primary btn-sm rounded-pill action-btn"
+                                        <button type="button" class="btn btn-premium btn-sm action-btn"
                                                 data-action="send_offer"
                                                 data-postulacion-id="<?= $postulacion['id_postulacion'] ?>"
                                                 data-applicant-id="<?= $postulacion['id_usuario'] ?>"
                                                 data-offer-id="<?= $id_oferta ?>">
                                             <i class="bi bi-person-check-fill me-1"></i>Contratar
                                         </button>
-                                        <button type="button" class="btn btn-danger btn-sm rounded-pill action-btn"
+                                        <button type="button" class="btn btn-premium-danger btn-sm action-btn"
                                                 data-action="reject_applicant"
                                                 data-postulacion-id="<?= $postulacion['id_postulacion'] ?>"
                                                 data-applicant-id="<?= $postulacion['id_usuario'] ?>"
@@ -436,18 +437,18 @@ try {
                                             <i class="bi bi-x-circle-fill me-1"></i>Rechazar
                                         </button>
                                     <?php elseif ($postulacion['estado_postulacion'] == 'Oferta Enviada'): ?>
-                                        <span class="badge bg-warning text-dark">Oferta Enviada</span>
+                                        <span class="badge bg-warning text-dark py-2 px-3 rounded-pill shadow-sm">Oferta Enviada</span>
                                     <?php elseif ($postulacion['estado_postulacion'] == 'Oferta Aceptada'): ?>
-                                        <span class="badge bg-success">Oferta Aceptada</span>
+                                        <span class="badge bg-success py-2 px-3 rounded-pill shadow-sm">Oferta Aceptada</span>
                                     <?php elseif ($postulacion['estado_postulacion'] == 'Oferta Rechazada'): ?>
-                                        <span class="badge bg-danger">Oferta Rechazada</span>
+                                        <span class="badge bg-danger py-2 px-3 rounded-pill shadow-sm">Oferta Rechazada</span>
                                     <?php elseif ($postulacion['estado_postulacion'] == 'Contratado'): ?>
-                                        <span class="badge bg-secondary">Contratado</span>
+                                        <span class="badge bg-secondary py-2 px-3 rounded-pill shadow-sm">Contratado</span>
                                     <?php elseif ($postulacion['estado_postulacion'] == 'Rechazado'): ?>
-                                        <span class="badge bg-secondary">Rechazado</span>
+                                        <span class="badge bg-secondary py-2 px-3 rounded-pill shadow-sm">Rechazado</span>
                                     <?php endif; ?>
                                     
-                                    <button type="button" class="btn btn-info btn-sm rounded-pill action-btn"
+                                    <button type="button" class="btn btn-premium-info btn-sm action-btn"
                                             data-action="start_private_chat"
                                             data-postulacion-id="<?= $postulacion['id_postulacion'] ?>"
                                             data-applicant-id="<?= $postulacion['id_usuario'] ?>"

@@ -91,6 +91,71 @@ try {
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="<?= htmlspecialchars(BASE_URL) ?>styles/navbar_styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .oferta-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .oferta-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+        }
+        
+        .btn-premium, .btn-premium-danger, .btn-premium-info, .btn-premium-warning {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border: none;
+            color: #fff;
+        }
+        .btn-premium { background: linear-gradient(135deg, var(--primary-color, #0ea5e9), var(--hover-color, #0284c7)); }
+        .btn-premium:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(14,165,233,0.2); color: #fff; }
+        
+        .btn-premium-danger { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+        .btn-premium-danger:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(239,68,68,0.2); color: #fff; }
+        
+        .btn-premium-info { background: linear-gradient(135deg, #10b981, #059669); }
+        .btn-premium-info:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(16,185,129,0.2); color: #fff; }
+
+        .btn-premium-warning { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .btn-premium-warning:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(245,158,11,0.2); color: #fff; }
+
+        .btn-outline-premium {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            border: 2px solid var(--primary-color, #0ea5e9);
+            color: var(--primary-color, #0ea5e9);
+            background-color: transparent;
+            transition: all 0.3s ease;
+        }
+        .btn-outline-premium:hover {
+            background-color: var(--primary-color, #0ea5e9);
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(14,165,233,0.2);
+        }
+        
+        .btn-outline-premium-danger {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            border: 2px solid #ef4444;
+            color: #ef4444;
+            background-color: transparent;
+            transition: all 0.3s ease;
+        }
+        .btn-outline-premium-danger:hover {
+            background-color: #ef4444;
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(239,68,68,0.2);
+        }
+    </style>
 </head>
 <body>
 <?php include 'navbar.php'; ?>
@@ -109,7 +174,9 @@ try {
 
     <?php if ($esContratador): ?>
         <div class="mb-4 text-end">
-            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalCrearOferta">+ Nueva Oferta</button>
+            <a href="crear_oferta.php" class="btn btn-premium m-0 text-white shadow-sm" style="border-radius:12px; font-weight:600; padding: 0.6rem 1.5rem;">
+                <i class="fas fa-plus me-1"></i> Nueva Oferta
+            </a>
         </div>
     <?php endif; ?>
 
@@ -150,7 +217,7 @@ try {
                 }
                 ?>
                 <div class="col-md-6 mb-4">
-                    <div class="card h-100">
+                    <div class="card h-100 oferta-card">
                         <div class="card-body">
                             <?php if ($logoEmpresa): ?>
                                 <div class="mb-3 d-flex justify-content-center">
@@ -197,30 +264,30 @@ try {
                             <div class="d-flex flex-wrap gap-2 mt-3">
                                 <?php if ($yaPostulado): // If the user has already applied ?>
                                     <?php if ($esUsuario): // Only a regular user (applicant) can see this chat button here ?>
-                                        <a href="chat_oferta.php?id_oferta=<?= $oferta['id_oferta'] ?>" class="btn btn-success">Ir al Chat Grupal</a>
+                                        <a href="chat_oferta.php?id_oferta=<?= $oferta['id_oferta'] ?>" class="btn btn-premium-info"><i class="fas fa-comments me-1"></i>Chat Grupal</a>
                                         <?php if ($userId != $oferta['id_creador_oferta']): // Un postulante puede chatear en privado con el creador de la oferta ?>
-                                            <a href="chat_oferta.php?id_oferta=<?= $oferta['id_oferta'] ?>&id_usuario_privado=<?= $oferta['id_creador_oferta'] ?>&tipo_chat=privado" class="btn btn-info">Chat Privado con la Empresa</a>
+                                            <a href="chat_oferta.php?id_oferta=<?= $oferta['id_oferta'] ?>&id_usuario_privado=<?= $oferta['id_creador_oferta'] ?>&tipo_chat=privado" class="btn btn-premium"><i class="fas fa-lock me-1"></i>Chat Privado</a>
                                         <?php endif; ?>
                                     <?php endif; ?>
-                                    <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#modalSalirOferta<?= $oferta['id_oferta'] ?>">
-                                        Salir de la oferta
+                                    <button class="btn btn-premium-warning" data-bs-toggle="modal" data-bs-target="#modalSalirOferta<?= $oferta['id_oferta'] ?>">
+                                        <i class="fas fa-sign-out-alt me-1"></i>Salir de la oferta
                                     </button>
                                     
                                     <div class="modal fade" id="modalSalirOferta<?= $oferta['id_oferta'] ?>" tabindex="-1" aria-labelledby="modalSalirLabel<?= $oferta['id_oferta'] ?>" aria-hidden="true">
                                         <div class="modal-dialog modal-dialog-centered">
-                                            <div class="modal-content">
+                                            <div class="modal-content" style="border-radius: 16px;">
                                                 <form action="salir_oferta.php" method="POST">
                                                     <input type="hidden" name="id_oferta" value="<?= $oferta['id_oferta'] ?>">
-                                                    <div class="modal-header">
-                                                        <h5 class="modal-title" id="modalSalirLabel<?= $oferta['id_oferta'] ?>">¿Salir de esta oferta?</h5>
+                                                    <div class="modal-header border-0">
+                                                        <h5 class="modal-title fw-bold" id="modalSalirLabel<?= $oferta['id_oferta'] ?>">¿Salir de esta oferta?</h5>
                                                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                                                     </div>
                                                     <div class="modal-body">
                                                         ¿Estás seguro de que deseas salir de esta oferta? Tu postulación será eliminada.
                                                     </div>
-                                                    <div class="modal-footer">
-                                                        <button type="submit" class="btn btn-warning">Sí, salir</button>
-                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                                    <div class="modal-footer border-0">
+                                                        <button type="button" class="btn btn-light" style="border-radius: 8px;" data-bs-dismiss="modal">Cancelar</button>
+                                                        <button type="submit" class="btn btn-premium-warning">Sí, salir</button>
                                                     </div>
                                                 </form>
                                             </div>
@@ -231,13 +298,13 @@ try {
                                     <form action="postular_oferta.php" method="POST" class="d-inline">
                                         <input type="hidden" name="id_oferta" value="<?= $oferta['id_oferta'] ?>">
                                         <input type="hidden" name="mensaje_postulacion" value="Estoy interesado en esta oferta.">
-                                        <button type="submit" class="btn btn-outline-success">Postularme</button>
+                                        <button type="submit" class="btn btn-outline-premium"><i class="fas fa-paper-plane me-1"></i>Postularme</button>
                                     </form>
                                 <?php endif; ?>
 
                                 <?php if ($esCreador && $esContratador): // If the logged-in user created this offer and is a contractor ?>
-                                    <a href="detalle_oferta.php?id=<?= $oferta['id_oferta'] ?>" class="btn btn-outline-primary">Ver Postulados</a>
-                                    <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalEliminarOferta<?= $oferta['id_oferta'] ?>">Eliminar</button>
+                                    <a href="detalle_oferta.php?id=<?= $oferta['id_oferta'] ?>" class="btn btn-outline-premium"><i class="fas fa-users me-1"></i>Ver Postulados</a>
+                                    <button class="btn btn-outline-premium-danger" data-bs-toggle="modal" data-bs-target="#modalEliminarOferta<?= $oferta['id_oferta'] ?>"><i class="fas fa-trash me-1"></i>Eliminar</button>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -246,19 +313,19 @@ try {
 
                 <div class="modal fade" id="modalEliminarOferta<?= $oferta['id_oferta'] ?>" tabindex="-1" aria-labelledby="modalEliminarOfertaLabel<?= $oferta['id_oferta'] ?>" aria-hidden="true">
                     <div class="modal-dialog modal-dialog-centered">
-                        <div class="modal-content">
+                        <div class="modal-content" style="border-radius: 16px;">
                             <form method="POST" action="eliminar_oferta.php">
                                 <input type="hidden" name="id_oferta" value="<?= $oferta['id_oferta'] ?>">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="modalEliminarOfertaLabel<?= $oferta['id_oferta'] ?>">¿Eliminar esta oferta?</h5>
+                                <div class="modal-header border-0">
+                                    <h5 class="modal-title fw-bold" id="modalEliminarOfertaLabel<?= $oferta['id_oferta'] ?>">¿Eliminar esta oferta?</h5>
                                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                                 </div>
                                 <div class="modal-body">
                                     ¿Estás seguro de que deseas eliminar esta oferta? Esta acción no se puede deshacer.
                                 </div>
-                                <div class="modal-footer">
-                                    <button type="submit" class="btn btn-danger">Sí, eliminar</button>
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                <div class="modal-footer border-0">
+                                    <button type="button" class="btn btn-light" style="border-radius: 8px;" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-premium-danger">Sí, eliminar</button>
                                 </div>
                             </form>
                         </div>
@@ -269,89 +336,6 @@ try {
     </div>
 </div>
 
-<div class="modal fade" id="modalCrearOferta" tabindex="-1" aria-labelledby="modalCrearOfertaLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable"> <div class="modal-content">
-            <form method="POST" action="crear_oferta.php" id="formCrearOferta">
-                <input type="hidden" name="crear_oferta" value="1">
-                <div class="modal-header">
-                    <h5 class="modal-title">Crear Nueva Oferta de Empleo</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                </div>
-                <div class="modal-body" style="max-height: 70vh; overflow-y: auto;"> <div class="mb-3">
-                        <label class="form-label">Título:</label>
-                        <input type="text" name="titulo" class="form-control" required minlength="5" maxlength="255">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Descripción:</label>
-                        <textarea name="descripcion" class="form-control" required minlength="20" style="min-height: 100px;"></textarea>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label class="form-label">Presupuesto Mínimo:</label>
-                            <input type="number" name="presupuesto_min" class="form-control" required min="0">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Presupuesto Máximo:</label>
-                            <input type="number" name="presupuesto_max" class="form-control" required min="0">
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label class="form-label">Ubicación:</label>
-                            <input type="text" name="ubicacion" class="form-control" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Modalidad:</label>
-                            <select name="modalidad" class="form-control" required>
-                                <option value="Presencial">Presencial</option>
-                                <option value="Remoto">Remoto</option>
-                                <option value="Híbrido">Híbrido</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Fecha de Cierre:</label>
-                        <input type="date" name="fecha_cierre" class="form-control" required min="<?= date('Y-m-d') ?>">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Requisitos:</label>
-                        <textarea name="requisitos" class="form-control" required style="min-height: 100px;"></textarea>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Límite de Postulantes (0 para ilimitado):</label>
-                        <input type="number" name="limite_postulantes" class="form-control" min="0" value="0">
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="submit" class="btn btn-primary">Publicar Oferta</button>
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-// Validación adicional del formulario de creación
-document.getElementById('formCrearOferta')?.addEventListener('submit', function(e) {
-    const presupuestoMin = parseFloat(this.elements['presupuesto_min'].value);
-    const presupuestoMax = parseFloat(this.elements['presupuesto_max'].value);
-    
-    if (presupuestoMin > presupuestoMax) {
-        alert('El presupuesto mínimo no puede ser mayor que el máximo');
-        e.preventDefault();
-    }
-    
-    const fechaCierre = new Date(this.elements['fecha_cierre'].value);
-    const hoy = new Date();
-    hoy.setHours(0, 0, 0, 0);
-    
-    if (fechaCierre < hoy) {
-        alert('La fecha de cierre no puede ser anterior a hoy');
-        e.preventDefault();
-    }
-});
-</script>
 </body>
 </html>

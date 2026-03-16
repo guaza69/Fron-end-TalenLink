@@ -730,50 +730,67 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" || isset($_GET['delete_skill'])) {
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 <?php endif; ?>
-        <div class="card">
-            <div class="card-header" style="color: white">
-                <ul class="nav nav-pills card-header-pills profile-nav" id="profileTabs" role="tablist">
-                    <li class="nav-item">
-                        <a class="nav-link <?php echo ($currentStep == 'personal') ? 'active' : ''; ?>"
-                            id="personal-tab" data-bs-toggle="pill" href="#personal" role="tab"
-                            aria-controls="personal" aria-selected="<?php echo ($currentStep == 'personal') ? 'true' : 'false'; ?>">
-                            Información Personal
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link <?php echo ($currentStep == 'cv') ? 'active' : ''; ?>"
-                            id="cv-tab" data-bs-toggle="pill" href="#cv" role="tab"
-                            aria-controls="cv" aria-selected="<?php echo ($currentStep == 'cv') ? 'true' : 'false'; ?>">
-                            Subir CV
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link <?php echo ($currentStep == 'experience') ? 'active' : ''; ?>"
-                            id="experience-tab" data-bs-toggle="pill" href="#experience" role="tab"
-                            aria-controls="experience" aria-selected="<?php echo ($currentStep == 'experience') ? 'true' : 'false'; ?>">
-                            Experiencia Laboral
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link <?php echo ($currentStep == 'education') ? 'active' : ''; ?>"
-                            id="education-tab" data-bs-toggle="pill" href="#education" role="tab"
-                            aria-controls="education" aria-selected="<?php echo ($currentStep == 'education') ? 'true' : 'false'; ?>">
-                            Estudios
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link <?php echo ($currentStep == 'skills') ? 'active' : ''; ?>"
-                            id="skills-tab" data-bs-toggle="pill" href="#skills" role="tab"
-                            aria-controls="skills" aria-selected="<?php echo ($currentStep == 'skills') ? 'true' : 'false'; ?>">
-                            Habilidades
-                        </a>
-                    </li>
-                </ul>
+        <div class="row layout-premium">
+            <!-- Sidebar Navigation -->
+            <div class="col-md-4 col-lg-3 mb-4 pe-md-4">
+                <div class="card border-0 shadow-sm" style="border-radius: 16px; position: sticky; top: 100px;">
+                    <div class="card-body p-3">
+                        <ul class="nav nav-pills flex-column profile-nav shadow-none p-0 flex-nowrap align-items-stretch" id="profileTabs" role="tablist">
+                            <li class="nav-item mb-2">
+                                <a class="nav-link text-start w-100 <?php echo ($currentStep == 'personal') ? 'active' : ''; ?>"
+                                    id="personal-tab" data-bs-toggle="pill" href="#personal" role="tab"
+                                    aria-controls="personal" aria-selected="<?php echo ($currentStep == 'personal') ? 'true' : 'false'; ?>">
+                                    <i class="fas fa-user me-2" style="width: 20px; text-align: center;"></i> Información General
+                                </a>
+                            </li>
+                            <li class="nav-item mb-2">
+                                <a class="nav-link text-start w-100 <?php echo ($currentStep == 'cv') ? 'active' : ''; ?>"
+                                    id="cv-tab" data-bs-toggle="pill" href="#cv" role="tab"
+                                    aria-controls="cv" aria-selected="<?php echo ($currentStep == 'cv') ? 'true' : 'false'; ?>">
+                                    <i class="fas fa-file-pdf me-2" style="width: 20px; text-align: center;"></i> Documento CV
+                                </a>
+                            </li>
+                            <li class="nav-item mb-2">
+                                <a class="nav-link text-start w-100 <?php echo ($currentStep == 'experience') ? 'active' : ''; ?>"
+                                    id="experience-tab" data-bs-toggle="pill" href="#experience" role="tab"
+                                    aria-controls="experience" aria-selected="<?php echo ($currentStep == 'experience') ? 'true' : 'false'; ?>">
+                                    <i class="fas fa-briefcase me-2" style="width: 20px; text-align: center;"></i> Trayectoria Laboral
+                                </a>
+                            </li>
+                            <li class="nav-item mb-2">
+                                <a class="nav-link text-start w-100 <?php echo ($currentStep == 'education') ? 'active' : ''; ?>"
+                                    id="education-tab" data-bs-toggle="pill" href="#education" role="tab"
+                                    aria-controls="education" aria-selected="<?php echo ($currentStep == 'education') ? 'true' : 'false'; ?>">
+                                    <i class="fas fa-graduation-cap me-2" style="width: 20px; text-align: center;"></i> Área Académica
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-start w-100 <?php echo ($currentStep == 'skills') ? 'active' : ''; ?>"
+                                    id="skills-tab" data-bs-toggle="pill" href="#skills" role="tab"
+                                    aria-controls="skills" aria-selected="<?php echo ($currentStep == 'skills') ? 'true' : 'false'; ?>">
+                                    <i class="fas fa-lightbulb me-2" style="width: 20px; text-align: center;"></i> Mis Habilidades
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
             </div>
-            <div class="card-body">
-                <div class="tab-content" id="profileTabContent">
-                    <div class="tab-pane fade <?php echo ($currentStep == 'personal') ? 'show active' : ''; ?>" id="personal" role="tabpanel" aria-labelledby="personal-tab">
-                        <div class="section-header"><h4>Datos Personales</h4></div>
+
+            <!-- Content Area -->
+            <div class="col-md-8 col-lg-9">
+                <div class="card border-0 shadow-sm" style="border-radius: 16px; min-height: 60vh;">
+                    <div class="card-body p-4 p-lg-5">
+                        <div class="tab-content" id="profileTabContent">
+                            <div class="tab-pane fade <?php echo ($currentStep == 'personal') ? 'show active' : ''; ?>" id="personal" role="tabpanel" aria-labelledby="personal-tab">
+                                <div class="section-header mb-4 d-flex align-items-center">
+                                    <div class="bg-primary bg-opacity-10 text-primary p-3 rounded-3 me-3">
+                                        <i class="fas fa-id-card fs-4"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="mb-0 fw-bold">Información General</h4>
+                                        <p class="text-muted small mb-0">Tus datos personales básicos para contacto</p>
+                                    </div>
+                                </div>
                         <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]) . '?step=personal'; ?>" method="post" enctype="multipart/form-data">
                             <input type="hidden" name="form_type" value="personal_info">
                             <div class="mb-3 text-center">
@@ -1011,13 +1028,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" || isset($_GET['delete_skill'])) {
                             <form action="<?= htmlspecialchars($_SERVER["PHP_SELF"]) . '?step=skills' ?>" method="post">
                                 <input type="hidden" name="form_type" value="save_skills">
                                 <input type="hidden" name="skills_list" value="<?= htmlspecialchars(implode(',', $habilidades)) ?>">
-                                <button type="submit" class="btn btn-success">Guardar Cambios</button>
+                                <div class="form-navigation mt-4 pt-3 border-top">
+                                    <button type="submit" class="btn btn-primary d-flex align-items-center gap-2 ms-auto py-2 px-4 shadow-sm" style="border-radius: 8px;">
+                                        <i class="fas fa-save"></i> Guardar Cambios Previos
+                                    </button>
+                                </div>
                             </form>
                         <?php endif; ?>
                     </div>
-                </div>
-            </div>
-        </div>
+                </div> <!-- tab-content -->
+            </div> <!-- card-body -->
+        </div> <!-- card content -->
+    </div> <!-- col-md-9 -->
+</div> <!-- row layout-premium -->
     </div>
     <?php if (!empty($experiencias)): ?>
         <?php foreach ($experiencias as $exp): ?>

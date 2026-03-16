@@ -99,7 +99,6 @@ try {
 
     // Obtener el total de nóminas para paginación con filtros
     $stmt_count_nominas = $link->prepare("SELECT COUNT(*) AS total FROM (" . $sqlNominas . ") AS subquery");
-    // Eliminar LIMIT y OFFSET de la consulta de conteo para que cuente el total sin paginar
     $sqlCountParams = $paramsNominas;
     $stmt_count_nominas->execute($sqlCountParams);
     $totalNominas = $stmt_count_nominas->fetch(PDO::FETCH_ASSOC)['total'];
@@ -114,7 +113,7 @@ try {
     $stmt_nominas->execute($paramsNominas);
     $nominas = $stmt_nominas->fetchAll(PDO::FETCH_ASSOC);
 
-    // Recalcular valores para la vista (horas extras y salario base pro-rata)
+    // Recalcular valores para la vista
     foreach ($nominas as &$nomina) {
         $salarioBaseEmpleadoVista = $nomina['salario_base'];
         $horasSemanalesEstandarVista = $nomina['horas_semanales_estandar'];
@@ -130,14 +129,13 @@ try {
         }
         $nomina['salario_base_calculado'] = $salarioBaseCalculadoVista;
     }
-    unset($nomina); // Romper la referencia del último elemento
+    unset($nomina);
 
 } catch (PDOException $e) {
     error_log("Error al cargar historial o nóminas: " . $e->getMessage());
     $mensaje = "Error al cargar tu historial y nóminas. Inténtalo de nuevo más tarde.";
     $tipoMensaje = 'danger';
 }
-
 ?>
 
 <!DOCTYPE html>
@@ -145,202 +143,335 @@ try {
 <head>
     <meta charset="UTF-8">
     <title>Mi Historial - TalentLink</title>
+    
+    <!-- Fuentes modernas Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap & Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="<?= BASE_URL ?>styles/navbar_styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Estilos Personalizados del Dashboard -->
+    <link rel="stylesheet" href="<?= BASE_URL ?>styles/navbar_styles.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>styles/dashboard_styles.css"> 
+
     <style>
-        .card-header-custom {
-            background-color: #007bff;
-            color: white;
-            font-weight: bold;
+        /* Ajustes específicos de "Historial" respetando el estilo Dashboard Premium */
+        
+        /* Pestañas (Tabs) Estilo Moderno */
+        .nav-tabs.custom-tabs {
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 2rem;
+            gap: 15px;
         }
-        .list-group-item strong {
-            color: #343a40;
+        .nav-tabs.custom-tabs .nav-link {
+            border: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            padding: 12px 20px;
+            background: transparent;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
         }
-        .salary-info {
-            background-color: #e9ecef;
-            padding: 10px;
-            border-radius: 5px;
-            margin-top: 10px;
+        .nav-tabs.custom-tabs .nav-link:hover {
+            color: var(--primary-color);
+            background-color: var(--secondary-color);
+            border-radius: 8px 8px 0 0;
         }
-        .salary-info span {
-            font-weight: bold;
-            color: #007bff;
+        .nav-tabs.custom-tabs .nav-link.active {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
         }
-        /* Estilos para impresión de nómina */
-        .printable-nomina {
-            display: none; /* Oculto por defecto */
-            width: 100%;
+
+        /* Estilos de Elementos de Lista (Desempeño & Nóminas) */
+        .modern-list-item {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
             padding: 20px;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-            font-size: 12px;
-        }
-        .printable-nomina h4, .printable-nomina h5 {
-            text-align: center;
+            background: #ffffff;
             margin-bottom: 15px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
-        .printable-nomina .header-info, .printable-nomina .salary-details {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 10px;
+        .modern-list-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
         }
-        .printable-nomina .header-info div, .printable-nomina .salary-details div {
-            width: 48%;
+        
+        .score-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 45px; height: 45px;
+            border-radius: 50%;
+            background-color: var(--accent-blue-light);
+            color: var(--accent-blue-text);
+            font-weight: 700;
+            font-size: 1.1rem;
         }
-        .printable-nomina hr {
-            border-top: 1px solid #ccc;
-            margin: 20px 0;
+
+        .score-badge.high { background-color: #dcfce7; color: #166534; }
+        .score-badge.medium { background-color: var(--accent-yellow-light); color: var(--accent-yellow-text); }
+        .score-badge.low { background-color: #fee2e2; color: #991b1b; }
+
+        .salary-info-box {
+            background-color: var(--secondary-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
         }
-        .printable-nomina .total-neto {
-            font-size: 18px;
-            font-weight: bold;
+        .salary-info-box div {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .salary-info-box div span {
+            display: block;
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: 0.95rem;
+        }
+        .salary-total {
+            grid-column: 1 / -1;
+            border-top: 1px dashed #cbd5e1;
+            padding-top: 10px;
+            margin-top: 5px;
             text-align: right;
-            margin-top: 20px;
         }
-        /* Media query para impresión */
+        .salary-total span {
+            color: var(--primary-color) !important;
+            font-size: 1.25rem !important;
+            font-weight: 700 !important;
+        }
+
+        /* Filtros Modernos */
+        .filter-container {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+        .form-control {
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            padding: 10px 15px;
+            font-size: 0.95rem;
+        }
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 166, 128, 0.15);
+        }
+
+        /* Botón secundario outline moderno */
+        .btn-outline-dash {
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            background: white;
+            padding: 10px 24px;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-outline-dash:hover {
+            background: var(--secondary-color);
+            border-color: #cbd5e1;
+        }
+
+        /* Paginación */
+        .pagination .page-link {
+            color: var(--text-main);
+            border-color: var(--border-color);
+            margin: 0 3px;
+            border-radius: 6px;
+        }
+        .pagination .page-item.active .page-link {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Impresión (No tocar estilos genéricos) */
+        .printable-nomina { display: none; }
         @media print {
-            body > *:not(.printable-nomina) {
-                display: none !important;
-            }
+            body > *:not(.printable-nomina) { display: none !important; }
             .printable-nomina {
                 display: block !important;
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                height: auto;
-                margin: 0;
-                padding: 20px;
-                box-shadow: none;
-                border: none;
+                position: absolute; left: 0; top: 0;
+                width: 100%; height: auto;
+                background: white; padding: 20px;
+                font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
             }
         }
     </style>
 </head>
 <body>
+
 <?php include 'navbar.php'; ?>
 
-<div class="container mt-4">
-    <h2 class="mb-4">Mi Historial</h2>
+<div class="container mt-5 mb-5">
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="dash-title">Mi Historial</h1>
+            <p class="dash-subtitle mb-0">Revisa tu desempeño y gestiona tus nóminas emitidas.</p>
+        </div>
+    </div>
 
     <?php if (!empty($mensaje)): ?>
-        <div class="alert alert-<?= htmlspecialchars($tipoMensaje) ?> alert-dismissible fade show" role="alert">
+        <div class="alert alert-<?= htmlspecialchars($tipoMensaje) ?> alert-dismissible fade show" role="alert" style="border-radius: 12px;">
             <?= htmlspecialchars($mensaje) ?>
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
         </div>
     <?php endif; ?>
 
-    <ul class="nav nav-tabs mb-4" id="myTab" role="tablist">
+    <!-- Pestañas (Tabs) -->
+    <ul class="nav nav-tabs custom-tabs" id="myTab" role="tablist">
         <li class="nav-item" role="presentation">
-            <button class="nav-link <?= ($activeTab == 'desempeno') ? 'active' : '' ?>" id="desempeno-tab" data-bs-toggle="tab" data-bs-target="#desempeno" type="button" role="tab" aria-controls="desempeno" aria-selected="<?= ($activeTab == 'desempeno') ? 'true' : 'false' ?>">Historial de Desempeño</button>
+            <button class="nav-link <?= ($activeTab == 'desempeno') ? 'active' : '' ?>" id="desempeno-tab" data-bs-toggle="tab" data-bs-target="#desempeno" type="button" role="tab" aria-controls="desempeno" aria-selected="<?= ($activeTab == 'desempeno') ? 'true' : 'false' ?>">
+                <i class="fas fa-star me-2"></i>Historial de Desempeño
+            </button>
         </li>
         <li class="nav-item" role="presentation">
-            <button class="nav-link <?= ($activeTab == 'nominas') ? 'active' : '' ?>" id="nominas-tab" data-bs-toggle="tab" data-bs-target="#nominas" type="button" role="tab" aria-controls="nominas" aria-selected="<?= ($activeTab == 'nominas') ? 'true' : 'false' ?>">Mis Nóminas</button>
+            <button class="nav-link <?= ($activeTab == 'nominas') ? 'active' : '' ?>" id="nominas-tab" data-bs-toggle="tab" data-bs-target="#nominas" type="button" role="tab" aria-controls="nominas" aria-selected="<?= ($activeTab == 'nominas') ? 'true' : 'false' ?>">
+                <i class="fas fa-file-invoice-dollar me-2"></i>Mis Nóminas
+            </button>
         </li>
     </ul>
 
+    <!-- Contenido Pestañas -->
     <div class="tab-content" id="myTabContent">
+        
+        <!-- PESTAÑA: DESEMPEÑO -->
         <div class="tab-pane fade <?= ($activeTab == 'desempeno') ? 'show active' : '' ?>" id="desempeno" role="tabpanel" aria-labelledby="desempeno-tab">
-            <div class="card h-100">
-                <div class="card-header card-header-custom">
-                    Historial de Desempeño
+            <div class="dash-card">
+                <div class="dash-card-header">
+                    <h5 class="dash-card-title"><i class="fas fa-chart-bar text-muted"></i> Evaluaciones Recientes</h5>
                 </div>
-                <div class="card-body">
-                    <?php if (empty($historialDesempeno)): ?>
-                        <div class="alert alert-info">No se ha registrado historial de desempeño.</div>
-                    <?php else: ?>
-                        <ul class="list-group list-group-flush">
-                            <?php foreach ($historialDesempeno as $desempeno): ?>
-                                <li class="list-group-item">
-                                    <strong>Tipo de Evaluación:</strong> <?= htmlspecialchars($desempeno['tipo_evaluacion'] ?? 'N/A') ?><br>
-                                    <strong>Fecha:</strong> <?= (new DateTime($desempeno['fecha_evaluacion']))->format('d/m/Y') ?><br>
-                                    <strong>Puntuación:</strong> <?= htmlspecialchars($desempeno['puntuacion'] ?? 'N/A') ?> / 5.0<br>
+                
+                <?php if (empty($historialDesempeno)): ?>
+                    <div class="empty-state">
+                        <div class="circle-icon d-flex align-items-center justify-content-center">
+                            <i class="fas fa-clipboard-list fa-lg text-muted"></i>
+                        </div>
+                        <p>No se ha registrado ningún historial de desempeño aún.</p>
+                    </div>
+                <?php else: ?>
+                    <div class="list-group list-group-flush">
+                        <?php foreach ($historialDesempeno as $desempeno): 
+                            $pts = (float)$desempeno['puntuacion'];
+                            $scoreClass = 'medium';
+                            if ($pts >= 4.0) $scoreClass = 'high';
+                            elseif ($pts < 3.0) $scoreClass = 'low';
+                        ?>
+                            <div class="modern-list-item d-flex gap-4 align-items-start">
+                                <!-- Badge de puntuación izquierdo -->
+                                <div class="score-badge <?= $scoreClass ?>">
+                                    <?= number_format($pts, 1) ?>
+                                </div>
+                                
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <h5 class="mb-0 text-dark fw-bold"><?= htmlspecialchars($desempeno['tipo_evaluacion'] ?? 'Evaluación') ?></h5>
+                                        <span class="badge bg-light text-dark border"><i class="far fa-calendar-alt me-1"></i> <?= (new DateTime($desempeno['fecha_evaluacion']))->format('d/m/Y') ?></span>
+                                    </div>
+                                    
                                     <?php if (!empty($desempeno['nombre_evaluador'])): ?>
-                                        <small class="text-muted">Evaluado por: <?= htmlspecialchars($desempeno['nombre_evaluador']) ?></small><br>
+                                        <p class="text-muted mb-2" style="font-size: 0.85rem;">
+                                            <i class="fas fa-user-check me-1"></i> Evaluado por: <?= htmlspecialchars($desempeno['nombre_evaluador']) ?>
+                                        </p>
                                     <?php endif; ?>
+                                    
                                     <?php if (!empty($desempeno['comentarios'])): ?>
-                                        <p class="mb-0 mt-2 text-dark"><strong>Comentarios:</strong> <?= nl2br(htmlspecialchars($desempeno['comentarios'])) ?></p>
+                                        <div class="mt-3 p-3 rounded" style="background-color: #f8fafc; border-left: 3px solid var(--border-color);">
+                                            <strong class="text-dark d-block mb-1" style="font-size: 0.85rem;">Comentarios:</strong>
+                                            <p class="mb-0 text-muted" style="font-size: 0.9rem;"><?= nl2br(htmlspecialchars($desempeno['comentarios'])) ?></p>
+                                        </div>
                                     <?php endif; ?>
+                                    
                                     <?php if (!empty($desempeno['objetivos_logrados'])): ?>
-                                        <p class="mb-0 text-dark"><strong>Objetivos/Mejoras:</strong> <?= nl2br(htmlspecialchars($desempeno['objetivos_logrados'])) ?></p>
+                                        <div class="mt-2 p-3 rounded" style="background-color: #f0fdf4; border-left: 3px solid #22c55e;">
+                                            <strong class="text-dark d-block mb-1" style="font-size: 0.85rem;">Objetivos / Mejoras:</strong>
+                                            <p class="mb-0 text-muted" style="font-size: 0.9rem;"><?= nl2br(htmlspecialchars($desempeno['objetivos_logrados'])) ?></p>
+                                        </div>
                                     <?php endif; ?>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <!-- Paginación Desempeño -->
+                    <nav class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            <?php if ($pageDesempeno > 1): ?>
+                                <li class="page-item"><a class="page-link" href="?page_desempeno=<?= $pageDesempeno - 1 ?>&tab=desempeno">Anterior</a></li>
+                            <?php endif; ?>
+                            <?php for ($i = 1; $i <= $totalPagesDesempeno; $i++): ?>
+                                <li class="page-item <?= ($i == $pageDesempeno) ? 'active' : '' ?>">
+                                    <a class="page-link" href="?page_desempeno=<?= $i ?>&tab=desempeno"><?= $i ?></a>
                                 </li>
-                            <?php endforeach; ?>
+                            <?php endfor; ?>
+                            <?php if ($pageDesempeno < $totalPagesDesempeno): ?>
+                                <li class="page-item"><a class="page-link" href="?page_desempeno=<?= $pageDesempeno + 1 ?>&tab=desempeno">Siguiente</a></li>
+                            <?php endif; ?>
                         </ul>
-
-                        <nav aria-label="Paginación de Desempeño" class="mt-4">
-                            <ul class="pagination justify-content-center">
-                                <?php if ($pageDesempeno > 1): ?>
-                                    <li class="page-item"><a class="page-link" href="?page_desempeno=<?= $pageDesempeno - 1 ?>&tab=desempeno">Anterior</a></li>
-                                <?php endif; ?>
-
-                                <?php for ($i = 1; $i <= $totalPagesDesempeno; $i++): ?>
-                                    <li class="page-item <?= ($i == $pageDesempeno) ? 'active' : '' ?>">
-                                        <a class="page-link" href="?page_desempeno=<?= $i ?>&tab=desempeno"><?= $i ?></a>
-                                    </li>
-                                <?php endfor; ?>
-
-                                <?php if ($pageDesempeno < $totalPagesDesempeno): ?>
-                                    <li class="page-item"><a class="page-link" href="?page_desempeno=<?= $pageDesempeno + 1 ?>&tab=desempeno">Siguiente</a></li>
-                                <?php endif; ?>
-                            </ul>
-                        </nav>
-                    <?php endif; ?>
-                </div>
+                    </nav>
+                <?php endif; ?>
             </div>
         </div>
 
+        <!-- PESTAÑA: NÓMINAS -->
         <div class="tab-pane fade <?= ($activeTab == 'nominas') ? 'show active' : '' ?>" id="nominas" role="tabpanel" aria-labelledby="nominas-tab">
-            <div class="card h-100">
-                <div class="card-header card-header-custom">
-                    Mis Nóminas
-                </div>
-                <div class="card-body">
-                    <form method="GET" class="mb-4">
-                        <input type="hidden" name="tab" value="nominas">
-                        <div class="row g-3 align-items-end">
-                            <div class="col-md-4">
-                                <label for="fecha_inicio_filtro" class="form-label">Fecha de Inicio:</label>
-                                <input type="date" class="form-control" id="fecha_inicio_filtro" name="fecha_inicio_filtro" value="<?= htmlspecialchars($fechaInicioFiltro) ?>">
-                            </div>
-                            <div class="col-md-4">
-                                <label for="fecha_fin_filtro" class="form-label">Fecha de Fin:</label>
-                                <input type="date" class="form-control" id="fecha_fin_filtro" name="fecha_fin_filtro" value="<?= htmlspecialchars($fechaFinFiltro) ?>">
-                            </div>
-                            <div class="col-md-4">
-                                <button type="submit" class="btn btn-primary">Filtrar Nóminas</button>
-                                <a href="?tab=nominas" class="btn btn-secondary">Limpiar Filtros</a>
-                            </div>
-                        </div>
-                    </form>
+            
+            <!-- Filtros Superiores -->
+            <div class="filter-container d-flex flex-wrap gap-3 align-items-end">
+                <form method="GET" class="w-100 row g-3 align-items-end">
+                    <input type="hidden" name="tab" value="nominas">
+                    <div class="col-md-4">
+                        <label for="fecha_inicio_filtro" class="form-label text-muted fw-bold">Desde:</label>
+                        <input type="date" class="form-control" id="fecha_inicio_filtro" name="fecha_inicio_filtro" value="<?= htmlspecialchars($fechaInicioFiltro) ?>">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="fecha_fin_filtro" class="form-label text-muted fw-bold">Hasta:</label>
+                        <input type="date" class="form-control" id="fecha_fin_filtro" name="fecha_fin_filtro" value="<?= htmlspecialchars($fechaFinFiltro) ?>">
+                    </div>
+                    <div class="col-md-4 d-flex gap-2">
+                        <button type="submit" class="btn-dash-primary flex-grow-1"><i class="fas fa-filter"></i> Filtrar</button>
+                        <a href="?tab=nominas" class="btn-outline-dash"><i class="fas fa-undo"></i></a>
+                    </div>
+                </form>
+            </div>
 
-                    <?php if (empty($nominas)): ?>
-                        <div class="alert alert-info">No hay nóminas registradas para ti con los filtros aplicados.</div>
-                    <?php else: ?>
-                        <ul class="list-group list-group-flush">
-                            <?php foreach ($nominas as $nomina): ?>
-                                <li class="list-group-item">
-                                    <strong>Nómina del periodo:</strong>
-                                    <?= (new DateTime($nomina['fecha_inicio_periodo']))->format('d/m/Y') ?> -
-                                    <?= (new DateTime($nomina['fecha_fin_periodo']))->format('d/m/Y') ?><br>
-                                    <small class="text-muted">Generada: <?= (new DateTime($nomina['fecha_generacion']))->format('d/m/Y H:i') ?></small>
-                                    <div class="salary-info">
-                                        <span>Salario Base Estándar:</span> $<?= number_format($nomina['salario_base'], 2) ?><br>
-                                        <span>Horas Semanales Estándar:</span> <?= htmlspecialchars($nomina['horas_semanales_estandar']) ?><br>
-                                        <span>Horas Trabajadas:</span> <?= htmlspecialchars($nomina['horas_trabajadas']) ?><br>
-                                        <span>Salario Base Calculado:</span> $<?= number_format($nomina['salario_base_calculado'], 2) ?><br>
-                                        <?php if (($nomina['horas_extras'] ?? 0) > 0): ?>
-                                            <span>Horas Extras:</span> $<?= number_format($nomina['valor_horas_extras'], 2) ?> (<?= htmlspecialchars($nomina['horas_extras']) ?> hrs)<br>
-                                        <?php endif; ?>
-                                        <?php if (($nomina['bonificaciones'] ?? 0) > 0): ?>
-                                            <span>Bonificaciones:</span> $<?= number_format($nomina['bonificaciones'], 2) ?><br>
-                                        <?php endif; ?>
-                                        <span>Salario Bruto:</span> $<?= number_format($nomina['salario_bruto'], 2) ?><br>
-                                        <span>Deducciones:</span> $<?= number_format($nomina['deducciones'], 2) ?><br>
-                                        <span>Salario Neto:</span> $<?= number_format($nomina['salario_neto'], 2) ?>
+            <div class="dash-card">
+                <div class="dash-card-header">
+                    <h5 class="dash-card-title"><i class="fas fa-file-invoice text-muted"></i> Emisiones de Nómina</h5>
+                </div>
+                
+                <?php if (empty($nominas)): ?>
+                    <div class="empty-state">
+                        <div class="circle-icon d-flex align-items-center justify-content-center">
+                            <i class="fas fa-file-excel fa-lg text-muted"></i>
+                        </div>
+                        <p>No se encontraron comprobantes de pago en el rango de fechas actual.</p>
+                    </div>
+                <?php else: ?>
+                    <div class="list-group list-group-flush">
+                        <?php foreach ($nominas as $nomina): ?>
+                            <div class="modern-list-item position-relative">
+                                
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <h5 class="mb-1 text-dark fw-bold">Período: <?= (new DateTime($nomina['fecha_inicio_periodo']))->format('d/m/Y') ?> al <?= (new DateTime($nomina['fecha_fin_periodo']))->format('d/m/Y') ?></h5>
+                                        <div class="text-muted" style="font-size: 0.85rem;">
+                                            <i class="fas fa-building me-1"></i> Empresa: <?= htmlspecialchars($nomina['nombre_empresa'] ?? 'N/A') ?>
+                                        </div>
                                     </div>
-                                    <button class="btn btn-info btn-sm mt-2 btn-print-nomina"
+                                    
+                                    <!-- Botón Generar PDF alineado arriba a la derecha -->
+                                    <button class="btn-dash-primary btn-sm mt-0 btn-print-nomina"
                                             data-nomina-id="<?= $nomina['id'] ?>"
                                             data-nombre-empleado="<?= htmlspecialchars($nomina['nombre_empleado']) ?>"
                                             data-dni-empleado="<?= htmlspecialchars($nomina['DNI']) ?>"
@@ -358,49 +489,66 @@ try {
                                             data-bonificaciones="<?= number_format($nomina['bonificaciones'], 2) ?>"
                                             data-salario-bruto="<?= number_format($nomina['salario_bruto'], 2) ?>"
                                             data-deducciones="<?= number_format($nomina['deducciones'], 2) ?>"
-                                            data-salario-neto="<?= number_format($nomina['salario_neto'], 2) ?>">
-                                        <i class="fas fa-file-pdf"></i> Generar PDF
+                                            data-salario-neto="<?= number_format($nomina['salario_neto'], 2) ?>"
+                                            style="border-radius: 4px; padding: 6px 15px;">
+                                        <i class="fas fa-print me-1"></i> Imprimir
                                     </button>
+                                </div>
+                                <span class="badge bg-light text-dark border d-inline-block mb-3"><i class="far fa-clock me-1"></i> Generada el <?= (new DateTime($nomina['fecha_generacion']))->format('d/m/Y') ?></span>
+
+                                <!-- Caja con detalles financieros (Grid) -->
+                                <div class="salary-info-box">
+                                    <div>Salario Base <span>$<?= number_format($nomina['salario_base'], 2) ?></span></div>
+                                    <div>Horas (Trab./Estándar) <span><?= htmlspecialchars($nomina['horas_trabajadas']) ?> / <?= htmlspecialchars($nomina['horas_semanales_estandar']) ?> hrs</span></div>
+                                    
+                                    <?php if (($nomina['horas_extras'] ?? 0) > 0): ?>
+                                        <div>Horas Extras (<?= htmlspecialchars($nomina['horas_extras']) ?>h) <span class="text-success">+$<?= number_format($nomina['valor_horas_extras'], 2) ?></span></div>
+                                    <?php endif; ?>
+                                    
+                                    <?php if (($nomina['bonificaciones'] ?? 0) > 0): ?>
+                                        <div>Bonificaciones <span class="text-success">+$<?= number_format($nomina['bonificaciones'], 2) ?></span></div>
+                                    <?php endif; ?>
+                                    
+                                    <div>Salario Bruto Calculado <span>$<?= number_format($nomina['salario_bruto'], 2) ?></span></div>
+                                    <div>Deducciones <span class="text-danger">-$<?= number_format($nomina['deducciones'], 2) ?></span></div>
+                                    
+                                    <div class="salary-total">
+                                        Total Neto Pagado <span>$<?= number_format($nomina['salario_neto'], 2) ?></span>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <!-- Paginación Nóminas -->
+                    <nav class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            <?php
+                            $paginationBaseUrlNominas = '?tab=nominas';
+                            if (!empty($fechaInicioFiltro)) $paginationBaseUrlNominas .= '&fecha_inicio_filtro=' . urlencode($fechaInicioFiltro);
+                            if (!empty($fechaFinFiltro)) $paginationBaseUrlNominas .= '&fecha_fin_filtro=' . urlencode($fechaFinFiltro);
+                            ?>
+                            <?php if ($pageNominas > 1): ?>
+                                <li class="page-item"><a class="page-link" href="<?= $paginationBaseUrlNominas ?>&page_nominas=<?= $pageNominas - 1 ?>">Anterior</a></li>
+                            <?php endif; ?>
+                            <?php for ($i = 1; $i <= $totalPagesNominas; $i++): ?>
+                                <li class="page-item <?= ($i == $pageNominas) ? 'active' : '' ?>">
+                                    <a class="page-link" href="<?= $paginationBaseUrlNominas ?>&page_nominas=<?= $i ?>"><?= $i ?></a>
                                 </li>
-                            <?php endforeach; ?>
+                            <?php endfor; ?>
+                            <?php if ($pageNominas < $totalPagesNominas): ?>
+                                <li class="page-item"><a class="page-link" href="<?= $paginationBaseUrlNominas ?>&page_nominas=<?= $pageNominas + 1 ?>">Siguiente</a></li>
+                            <?php endif; ?>
                         </ul>
-
-                        <nav aria-label="Paginación de Nóminas" class="mt-4">
-                            <ul class="pagination justify-content-center">
-                                <?php
-                                $paginationBaseUrlNominas = '?tab=nominas';
-                                if (!empty($fechaInicioFiltro)) {
-                                    $paginationBaseUrlNominas .= '&fecha_inicio_filtro=' . urlencode($fechaInicioFiltro);
-                                }
-                                if (!empty($fechaFinFiltro)) {
-                                    $paginationBaseUrlNominas .= '&fecha_fin_filtro=' . urlencode($fechaFinFiltro);
-                                }
-                                ?>
-                                <?php if ($pageNominas > 1): ?>
-                                    <li class="page-item"><a class="page-link" href="<?= $paginationBaseUrlNominas ?>&page_nominas=<?= $pageNominas - 1 ?>">Anterior</a></li>
-                                <?php endif; ?>
-
-                                <?php for ($i = 1; $i <= $totalPagesNominas; $i++): ?>
-                                    <li class="page-item <?= ($i == $pageNominas) ? 'active' : '' ?>">
-                                        <a class="page-link" href="<?= $paginationBaseUrlNominas ?>&page_nominas=<?= $i ?>"><?= $i ?></a>
-                                    </li>
-                                <?php endfor; ?>
-
-                                <?php if ($pageNominas < $totalPagesNominas): ?>
-                                    <li class="page-item"><a class="page-link" href="<?= $paginationBaseUrlNominas ?>&page_nominas=<?= $pageNominas + 1 ?>">Siguiente</a></li>
-                                <?php endif; ?>
-                            </ul>
-                        </nav>
-                    <?php endif; ?>
-                </div>
+                    </nav>
+                <?php endif; ?>
             </div>
         </div>
+
     </div>
 </div>
 
-<div id="printableNominaContent" class="printable-nomina">
-    </div>
-
+<div id="printableNominaContent" class="printable-nomina"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
@@ -409,7 +557,7 @@ document.addEventListener('DOMContentLoaded', function() {
     var tabButtons = document.querySelectorAll('#myTab button');
     tabButtons.forEach(function(button) {
         button.addEventListener('shown.bs.tab', function (event) {
-            const activeTabId = event.target.id.replace('-tab', ''); // e.g., 'nominas' or 'desempeno'
+            const activeTabId = event.target.id.replace('-tab', '');
             const url = new URL(window.location);
             url.searchParams.set('tab', activeTabId);
 
@@ -425,7 +573,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Activar la pestaña correcta al cargar la página (basado en la URL)
+    // Activar pestaña al inicio
     const urlParams = new URLSearchParams(window.location.search);
     const activeTabFromUrl = urlParams.get('tab');
     if (activeTabFromUrl) {
@@ -436,108 +584,75 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-
-    // Manejo de la impresión de nómina
+    // Manejo de Impresión
     document.querySelectorAll('.btn-print-nomina').forEach(button => {
         button.addEventListener('click', function() {
-            const nominaData = this.dataset;
-            const printableContentDiv = document.getElementById('printableNominaContent');
+            const data = this.dataset;
+            const printable = document.getElementById('printableNominaContent');
 
-            let horasExtrasHtml = '';
-            if (parseFloat(nominaData.horasExtras) > 0) {
-                horasExtrasHtml = `
-                    <div class="d-flex justify-content-between">
-                        <span>Horas Extras:</span>
-                        <span>$${nominaData.valorHorasExtras} (${nominaData.horasExtras} hrs)</span>
-                    </div>
-                `;
+            let extrasHtml = '';
+            if (parseFloat(data.horasExtras) > 0) {
+                extrasHtml = `<div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>Horas Extras:</span> <span>$${data.valorHorasExtras}</span></div>`;
+            }
+            let bonusHtml = '';
+            if (parseFloat(data.bonificaciones) > 0) {
+                bonusHtml = `<div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>Bonificaciones:</span> <span>$${data.bonificaciones}</span></div>`;
             }
 
-            let bonificacionesHtml = '';
-            if (parseFloat(nominaData.bonificaciones) > 0) {
-                bonificacionesHtml = `
-                    <div class="d-flex justify-content-between">
-                        <span>Bonificaciones:</span>
-                        <span>$${nominaData.bonificaciones}</span>
+            printable.innerHTML = `
+                <div style="border: 1px solid #ddd; border-radius: 8px; padding: 30px; margin: 0 auto; max-width: 700px; color: #1e293b;">
+                    <div style="text-align: center; margin-bottom: 30px;">
+                        <h2 style="color: #00a680; margin: 0;">Volante de Pago</h2>
+                        <h4 style="margin-top: 5px; color: #64748b; font-weight: normal;">${data.nombreEmpresa}</h4>
                     </div>
-                `;
-            }
-
-            printableContentDiv.innerHTML = `
-                <div style="border: 1px solid #ccc; padding: 20px; margin: 0 auto; max-width: 800px;">
-                    <h4 style="text-align: center; margin-bottom: 20px;">Recibo de Nómina</h4>
-                    <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                    
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid #e2e8f0;">
                         <div style="width: 48%;">
-                            <p><strong>Empleado:</strong> ${nominaData.nombreEmpleado}</p>
-                            <p><strong>DNI:</strong> ${nominaData.dniEmpleado}</p>
-                            <p><strong>Email:</strong> ${nominaData.emailEmpleado}</p>
+                            <p style="margin: 3px 0;"><strong>Empleado:</strong> ${data.nombreEmpleado}</p>
+                            <p style="margin: 3px 0;"><strong>DNI:</strong> ${data.dniEmpleado}</p>
+                            <p style="margin: 3px 0; color: #64748b;">${data.emailEmpleado}</p>
                         </div>
                         <div style="width: 48%; text-align: right;">
-                            <p><strong>Empresa:</strong> ${nominaData.nombreEmpresa}</p>
-                            <p><strong>Período:</strong> ${nominaData.fechaInicioPeriodo} - ${nominaData.fechaFinPeriodo}</p>
-                            <p><strong>Fecha de Generación:</strong> ${nominaData.fechaGeneracion}</p>
+                            <p style="margin: 3px 0;"><strong>Pago N°:</strong> #${data.nominaId}</p>
+                            <p style="margin: 3px 0;"><strong>Período:</strong> ${data.fechaInicioPeriodo} - ${data.fechaFinPeriodo}</p>
+                            <p style="margin: 3px 0; color: #64748b;">Emitido: ${data.fechaGeneracion}</p>
                         </div>
                     </div>
-
-                    <hr style="border-top: 1px solid #eee; margin: 20px 0;">
 
                     <div style="display: flex; justify-content: space-between;">
+                        <!-- Columna Ingresos -->
                         <div style="width: 48%;">
-                            <h5 style="margin-bottom: 15px;">Ingresos</h5>
-                            <div style="margin-bottom: 10px;">
-                                <div class="d-flex justify-content-between">
-                                    <span>Salario Base Mensual Estándar:</span>
-                                    <span>$${nominaData.salarioBaseEstandar}</span>
-                                </div>
-                                <div class="d-flex justify-content-between">
-                                    <span>Horas Semanales Estándar:</span>
-                                    <span>${nominaData.horasSemanalesEstandar}</span>
-                                </div>
-                                <div class="d-flex justify-content-between">
-                                    <span>Horas Trabajadas en el Período:</span>
-                                    <span>${nominaData.horasTrabajadas}</span>
-                                </div>
-                                <div class="d-flex justify-content-between">
-                                    <span>Salario Base Calculado (Pro-rata):</span>
-                                    <span>$${nominaData.salarioBaseCalculado}</span>
-                                </div>
-                                ${horasExtrasHtml}
-                                ${bonificacionesHtml}
-                            </div>
-                            <div style="border-top: 1px dashed #ccc; padding-top: 10px; margin-top: 10px; font-weight: bold;">
-                                <div class="d-flex justify-content-between">
-                                    <span>Salario Bruto:</span>
-                                    <span>$${nominaData.salarioBruto}</span>
+                            <h4 style="margin-top: 0; color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">Ingresos Devengados</h4>
+                            <div style="font-size: 14px; margin-top: 15px;">
+                                <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>Salario Base:</span> <span>$${data.salarioBaseEstandar}</span></div>
+                                <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>Salario Pro-rata Calculado:</span> <span>$${data.salarioBaseCalculado}</span></div>
+                                ${extrasHtml}
+                                ${bonusHtml}
+                                <div style="text-align: right; border-top: 1px solid #ddd; margin-top: 15px; padding-top: 10px;">
+                                    <strong>Total Bruto: $${data.salarioBruto}</strong>
                                 </div>
                             </div>
                         </div>
+
+                        <!-- Columna Deducciones -->
                         <div style="width: 48%;">
-                            <h5 style="margin-bottom: 15px;">Deducciones</h5>
-                            <div style="margin-bottom: 10px;">
-                                <div class="d-flex justify-content-between">
-                                    <span>Deducciones Adicionales:</span>
-                                    <span>$${nominaData.deducciones}</span>
-                                </div>
-                            </div>
-                            <div style="border-top: 1px dashed #ccc; padding-top: 10px; margin-top: 10px; font-weight: bold;">
-                                <div class="d-flex justify-content-between">
-                                    <span>Total Deducciones:</span>
-                                    <span>$${nominaData.deducciones}</span>
+                            <h4 style="margin-top: 0; color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">Deducciones y Retenciones</h4>
+                            <div style="font-size: 14px; margin-top: 15px;">
+                                <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>Deducciones Adicionales:</span> <span style="color:#dc2626;">-$${data.deducciones}</span></div>
+                                <div style="text-align: right; border-top: 1px solid #ddd; margin-top: 15px; padding-top: 10px;">
+                                    <strong>Total Deducido: $${data.deducciones}</strong>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <hr style="border-top: 2px solid #000; margin: 20px 0;">
-
-                    <div style="text-align: right; font-size: 20px; font-weight: bold;">
-                        <span>Salario Neto:</span>
-                        <span>$${nominaData.salarioNeto}</span>
+                    <div style="background-color: #f1f5f9; border-radius: 8px; padding: 20px; text-align: right; margin-top: 30px;">
+                        <span style="font-size: 16px; color: #64748b;">Monto Neto a Pagar: </span>
+                        <span style="font-size: 26px; font-weight: bold; color: #00a680; margin-left:15px;">$${data.salarioNeto}</span>
                     </div>
-                    <p style="text-align: center; margin-top: 30px;">¡Gracias por tu trabajo duro!</p>
                 </div>
             `;
-            window.print();
+            setTimeout(() => window.print(), 100);
         });
     });
 });

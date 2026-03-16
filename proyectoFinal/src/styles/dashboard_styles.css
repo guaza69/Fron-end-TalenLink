@@ -1,208 +1,280 @@
 /* dashboard_styles.css */
 
-/* Variables de color globales para el dashboard */
+/* Variables de color basadas en diseño moderno premium (inspirado en la referencia) */
 :root {
-    --primary-color: #007bff; /* Azul primario de Bootstrap */
-    --secondary-color: #e2f0fe; /* Azul claro para fondos y hover */
-    --text-color: #333; /* Color de texto oscuro para legibilidad */
-    --light-text-color: #6c757d; /* Gris para texto secundario */
-    --navbar-bg-dark: #343a40; /* Fondo oscuro para la navbar (variable, no usada aquí) */
+    /* Colores principales */
+    --primary-color: #00a680; /* Verde esmeralda/teal (Alegra style) */
+    --primary-hover: #008c6a;
+    --secondary-color: #f1f5f9; /* Gris muy claro para fondos */
+    
+    /* Textos y bordes */
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+    
+    /* Variaciones de acento */
+    --accent-blue-light: #eff6ff;
+    --accent-blue-text: #3b82f6;
+    --accent-yellow-light: #fef3c7;
+    --accent-yellow-text: #d97706;
 }
 
 body {
-    font-family: 'Arial', sans-serif;
-    background-color: #f8f9fa; /* Un gris muy claro para el fondo general del body */
-    color: var(--text-color);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #f8fafc; /* Fondo gris súper sutil */
+    color: var(--text-main);
+    margin: 0;
+    padding: 0;
 }
 
-/* --- Estilos para el Panel de Notificaciones --- */
-/* Nota: Estos estilos son para el dropdown de notificaciones que se abre desde la navbar */
-
-.notifications-dropdown .nav-link {
-    position: relative;
-    padding-right: 1.5rem; /* Espacio para el badge */
-    /* El color del ícono del nav-link dentro de la navbar se definirá en navbar_styles.css */
+/* --- Títulos Principales --- */
+.dash-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.5px;
+}
+.dash-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    font-weight: 400;
+    margin-bottom: 2rem;
 }
 
-.notification-badge {
-    position: absolute;
-    top: 5px; /* Ajusta la posición vertical del badge */
-    right: 5px; /* Ajusta la posición horizontal del badge */
-    padding: 0.35em 0.6em; /* Tamaño del badge */
-    font-size: 0.75em; /* Tamaño de fuente del badge */
-    line-height: 1;
-    border-radius: 50%; /* Asegura que sea un círculo */
-    background-color: #dc3545 !important;
-    color: white;
-    z-index: 100; /* Asegura que esté sobre otros elementos */
-}
-
-.notifications-menu {
-    width: 350px; /* Ancho del menú desplegable */
-    background-color: white !important; /* Fondo blanco forzado para el menú de notificaciones */
-    color: #212529; /* Texto oscuro para contraste */
-    max-height: 400px; /* Altura máxima con scroll si hay muchas notificaciones */
-    overflow-y: auto; /* Habilita scroll si el contenido excede el max-height */
-    border-radius: 0.5rem; /* Bordes redondeados */
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important; /* Sombra forzada */
-    padding: 0; /* Elimina padding por defecto del dropdown */
-}
-
-.notifications-menu .dropdown-header {
-    background-color: var(--primary-color); /* Fondo azul para el encabezado */
-    color: white; /* Texto blanco sobre el fondo azul para buena legibilidad */
-    padding: 1rem;
-    font-weight: bold;
-    border-top-left-radius: 0.5rem;
-    border-top-right-radius: 0.5rem;
-}
-
-.notifications-menu .dropdown-divider {
-    margin: 0; /* Elimina margen por defecto del divisor */
-}
-
-.notification-item {
-    padding: 1rem;
-    white-space: normal; /* Permite que el texto se ajuste */
+/* --- Alerta Superior de Perfil --- */
+.alert-profile {
+    background-color: white;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.25rem 2rem;
     display: flex;
-    align-items: flex-start; /* Alinea los elementos al inicio */
-    font-size: 0.9rem;
-    background-color: white; /* Fondo blanco por defecto */
-    color: #212529; /* Color de texto oscuro para las notificaciones individuales */
-    transition: background-color 0.2s ease, color 0.2s ease; /* Suaviza la transición */
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    margin-bottom: 2rem;
 }
-
-.notification-item:hover {
-    background-color: var(--primary-color); /* Fondo azul al pasar el ratón */
-    color: white; /* Texto blanco al pasar el ratón */
+.alert-profile .text-content {
+    display: flex;
+    align-items: center;
+    gap: 15px;
 }
-
-.notification-item.read {
-    opacity: 0.7; /* Ligeramente más tenue si la notificación está leída */
-}
-
-.notification-item .notification-icon {
-    font-size: 1.2rem; /* Tamaño del icono */
-    line-height: 1.5rem; /* Asegura que el icono esté centrado verticalmente */
-    width: 30px; /* Ancho fijo para el icono */
-    text-align: center;
-}
-
-.notification-item .notification-message {
-    line-height: 1.3;
-}
-
-.notifications-menu .view-all-notifications {
-    padding: 0.75rem 1rem;
-    font-size: 0.9rem;
-    color: var(--primary-color); /* Texto azul para el enlace "Ver todas" */
-    text-align: center;
-    background-color: #f8f9fa; /* Fondo ligero para este enlace */
-    border-bottom-left-radius: 0.5rem;
-    border-bottom-right-radius: 0.5rem;
-    transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.notifications-menu .view-all-notifications:hover {
+.alert-profile h4 { margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--text-main); }
+.alert-profile p { margin: 0; color: var(--text-muted); font-size: 0.9rem; }
+.alert-profile .progress-badge {
     background-color: var(--secondary-color);
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
 }
 
-/* Estilos de las tarjetas (cards) */
-.card {
-    border: none;
-    border-radius: 0.5rem;
-    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+/* --- Contenedor Resumen (Top Metrics) --- */
+.metrics-container {
+    background-color: white;
+    border-radius: 16px;
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+    border: 1px solid var(--border-color);
+    margin-bottom: 1.5rem;
+}
+.metric-box {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+.metric-icon {
+    width: 45px;
+    height: 45px;
+    background-color: var(--secondary-color);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    font-size: 1.2rem;
+}
+.metric-data h5 {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+.metric-data p {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+.metric-data .badge-status {
+    background-color: var(--accent-yellow-light);
+    color: var(--accent-yellow-text);
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-top: 4px;
+    display: inline-block;
 }
 
-.card-header {
+/* --- Botones --- */
+.btn-dash-primary {
     background-color: var(--primary-color);
     color: white;
-    font-weight: bold;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.125);
-    border-top-left-radius: 0.5rem;
-    border-top-right-radius: 0.5rem;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(0, 166, 128, 0.2);
+    text-decoration: none;
+    display: inline-block;
+}
+.btn-dash-primary:hover {
+    background-color: var(--primary-hover);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0, 166, 128, 0.3);
 }
 
-.card-body .btn-primary {
-    background-color: var(--primary-color);
-    border-color: var(--primary-color);
-}
-
-.card-body .btn-primary:hover {
-    background-color: #0056b3; /* Un azul más oscuro al hover */
-    border-color: #0056b3;
-}
-
-/* Estilos para el banner de perfil incompleto */
-.alert-warning {
-    background-color: #fff3cd;
-    border-color: #ffecb5;
-    color: #664d03;
-    border-radius: 0.5rem;
-    padding: 1rem 1.5rem;
-}
-
-.alert-warning .alert-link {
-    color: #664d03;
-    font-weight: bold;
-    text-decoration: underline;
-}
-
-.alert-warning .alert-link:hover {
-    color: #333;
-}
-
-/* Estilo para el contenedor de añadir habilidades */
-.skill-input-container {
-    display: flex;
-    align-items: stretch; /* Asegura misma altura */
-    max-width: 500px; /* Ancho máximo */
-    margin-bottom: 1rem;
-}
-
-/* Estilo para el input */
-.skill-input-container input[type="text"] {
-    flex-grow: 1;
-    padding: 0.5rem 1rem;
-    border: 1px solid #ced4da;
-    border-radius: 0.25rem 0 0 0.25rem;
-    height: auto; /* Altura automática */
-}
-
-/* Estilo para el botón */
-.skill-input-container .btn-add-skill {
-    border-radius: 0 0.25rem 0.25rem 0;
-    padding: 0.5rem 1rem;
-    white-space: nowrap; /* Evita que el texto se divida */
-}
-
-.empresa-seccion {
+/* --- Estilos de las tarjetas (Cards) --- */
+.dash-card {
+    background-color: white;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+    height: 100%;
     position: relative;
+    transition: transform 0.2s;
+}
+.dash-card:hover {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+}
+.dash-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+.dash-card-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-main);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Centro vacío (Empty state) */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+}
+.empty-state .circle-icon {
+    width: 50px;
+    height: 50px;
+    background-color: var(--secondary-color);
+    border-radius: 50%;
+    margin: 0 auto 15px auto;
+}
+.empty-state p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+}
+
+/* --- Eventos y Listas --- */
+.event-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+.event-item:last-child { border-bottom: none; }
+.event-icon-circle {
+    width: 40px;
+    height: 40px;
+    background-color: var(--accent-blue-light);
+    color: var(--accent-blue-text);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.event-details h6 { margin: 0; font-size: 0.95rem; font-weight: 600; color: var(--text-main); }
+.event-details p { margin: 0; font-size: 0.8rem; color: var(--text-muted); }
+.event-action { color: var(--text-muted); cursor: pointer; }
+.event-action:hover { color: var(--text-main); }
+
+/* --- Tarjeta Curso --- */
+.course-card {
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
     overflow: hidden;
+    position: relative;
+}
+.course-badge {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background-color: #d1fae5;
+    color: #059669;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    z-index: 10;
+}
+.course-image {
+    width: 100%;
+    height: 140px;
+    background: linear-gradient(180deg, #e0f2fe 0%, white 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.course-image img { height: 100px; }
+.course-content { padding: 1.5rem; }
+.course-content h5 { font-size: 1.1rem; font-weight: 700; margin-bottom: 5px; }
+.course-meta { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; margin-bottom: 10px; letter-spacing: 0.5px;}
+.course-content p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 20px; }
+.btn-course {
+    width: 100%;
+    text-align: center;
 }
 
-.fade-slide { opacity: 0; transform: translateX(20px); transition: opacity .3s ease, transform .3s ease; }
-.fade-slide.show { opacity: 1; transform: translateX(0); }
-
-
-.fade-slide-enter {
-    opacity: 0;
-    transform: translateX(100%);
-    transition: opacity 0.4s ease, transform 0.4s ease;
+/* Grafico container */
+.chart-container {
+    position: relative;
+    height: 250px;
+    width: 100%;
 }
 
-.fade-slide-enter-active {
-    opacity: 1;
-    transform: translateX(0);
-}
 
-.fade-slide-exit {
-    opacity: 1;
-    transform: translateX(0);
-    transition: opacity 0.4s ease, transform 0.4s ease;
+/* =========================================
+   ESTILOS DE NOTIFICACIONES MANTENIDOS 
+   ========================================= */
+.notifications-dropdown .nav-link { position: relative; padding-right: 1.5rem; }
+.notification-badge {
+    position: absolute; top: 5px; right: 5px; padding: 0.35em 0.6em;
+    font-size: 0.75em; line-height: 1; border-radius: 50%;
+    background-color: #dc3545 !important; color: white; z-index: 100;
 }
-
-.fade-slide-exit-active {
-    opacity: 0;
-    transform: translateX(-100%);
-}
+.notifications-menu { width: 350px; background-color: white !important; color: #212529; max-height: 400px; overflow-y: auto; border-radius: 0.5rem; box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important; padding: 0; }
+.notifications-menu .dropdown-header { background-color: #0f172a; color: white; padding: 1rem; font-weight: bold; border-top-left-radius: 0.5rem; border-top-right-radius: 0.5rem; }
+.notifications-menu .dropdown-divider { margin: 0; }
+.notification-item { padding: 1rem; white-space: normal; display: flex; align-items: flex-start; font-size: 0.9rem; background-color: white; color: #212529; transition: background-color 0.2s ease, color 0.2s ease; }
+.notification-item:hover { background-color: #f8fafc; color: var(--primary-color); }
+.notification-item.read { opacity: 0.7; }
+.notification-item .notification-icon { font-size: 1.2rem; line-height: 1.5rem; width: 30px; text-align: center; }
+.notification-item .notification-message { line-height: 1.3; }
+.notifications-menu .view-all-notifications { padding: 0.75rem 1rem; font-size: 0.9rem; color: var(--primary-color); text-align: center; background-color: #f8f9fa; border-bottom-left-radius: 0.5rem; border-bottom-right-radius: 0.5rem; transition: background-color 0.2s ease, color 0.2s ease; }
+.notifications-menu .view-all-notifications:hover { background-color: var(--secondary-color); }
